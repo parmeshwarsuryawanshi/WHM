@@ -1,0 +1,31 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: warehouseos-postgres
+    environment:
+      POSTGRES_DB: warehouseos
+      POSTGRES_USER: wos_app
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-change-me-locally}
+    ports:
+      - "5432:5432"
+    volumes:
+      - wos_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U wos_app -d warehouseos"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: warehouseos-redis
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  wos_pg_data:

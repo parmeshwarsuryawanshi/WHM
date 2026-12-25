@@ -1,0 +1,61 @@
+.wos-shell { display: flex; min-height: 100vh; }
+.wos-sidebar {
+  width: 248px; background: var(--wos-sidebar); color: var(--wos-sidebar-text);
+  display: flex; flex-direction: column; padding: 16px 12px; gap: 16px; flex-shrink: 0;
+}
+.wos-brand { display: flex; align-items: center; gap: 10px; color: #fff; font-weight: 700; font-size: 16px; padding: 4px 8px; }
+.wos-brand-badge {
+  width: 30px; height: 30px; border-radius: 8px; background: var(--wos-primary);
+  display: grid; place-items: center; font-size: 13px; color: #fff;
+}
+.wos-ws-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 4px; background: rgba(255,255,255,0.06); border-radius: 8px; }
+.wos-ws-btn {
+  border: 0; background: transparent; color: var(--wos-sidebar-text);
+  padding: 6px 8px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer;
+}
+.wos-ws-btn.active { background: var(--wos-primary); color: #fff; }
+.wos-nav { display: flex; flex-direction: column; gap: 4px; }
+.wos-nav a {
+  display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 8px;
+  color: var(--wos-sidebar-text); text-decoration: none; font-size: 14px; font-weight: 500;
+}
+.wos-nav a:hover, .wos-nav a.active { background: var(--wos-sidebar-active); color: #fff; }
+
+.wos-main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.wos-topbar {
+  height: 60px; background: var(--wos-surface); border-bottom: 1px solid var(--wos-border);
+  display: flex; align-items: center; justify-content: space-between; padding: 0 24px; gap: 16px;
+}
+.wos-topbar-left { display: flex; align-items: center; gap: 12px; }
+.wos-owner-chip {
+  display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px;
+  border-radius: 999px; border: 1px solid var(--wos-border); background: #f8fafc; font-size: 12px; font-weight: 600;
+}
+.wos-content { padding: 24px; display: flex; flex-direction: column; gap: 20px; }
+.wos-page-title { margin: 0; font-size: 22px; font-weight: 700; }
+.wos-page-sub { margin: 4px 0 0; font-size: 13px; color: var(--wos-text-muted); }
+
+.wos-kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px; }
+.wos-card { background: var(--wos-surface); border: 1px solid var(--wos-border); border-radius: var(--wos-radius); padding: 16px 18px; }
+.wos-kpi-label { font-size: 12px; font-weight: 600; color: var(--wos-text-muted); text-transform: uppercase; letter-spacing: 0.03em; }
+.wos-kpi-value { font-size: 26px; font-weight: 700; margin-top: 6px; }
+
+.wos-badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; }
+.wos-badge.green { background: var(--wos-green-bg); color: var(--wos-green); }
+.wos-badge.amber { background: var(--wos-amber-bg); color: var(--wos-amber); }
+.wos-badge.red { background: var(--wos-red-bg); color: var(--wos-red); }
+
+.wos-login-wrap { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
+.wos-login-card { width: 100%; max-width: 400px; background: var(--wos-surface); border: 1px solid var(--wos-border); border-radius: 12px; padding: 28px; display: flex; flex-direction: column; gap: 14px; }
+.wos-input { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--wos-border); font-size: 14px; }
+.wos-btn-primary { border: 0; border-radius: 8px; padding: 10px 14px; background: var(--wos-primary); color: #fff; font-weight: 600; font-size: 14px; cursor: pointer; }
+.wos-btn-primary:hover { background: var(--wos-primary-hover); }
+
+.wos-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.wos-table th, .wos-table td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--wos-border); }
+.wos-table th { color: var(--wos-text-muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; background: #f8fafc; }
+
+@media (max-width: 900px) {
+  .wos-sidebar { width: 200px; }
+  .wos-content { padding: 16px; }
+}

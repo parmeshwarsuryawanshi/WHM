@@ -1,0 +1,49 @@
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { AppShell } from './components/AppShell';
+import { DashboardPage, InventoryPlaceholderPage, LoginPage, ModulePlaceholderPage } from './pages/Pages';
+import { StudioBuilderPage } from './pages/StudioBuilderPage';
+import { WorkflowBuilderPage } from './pages/WorkflowBuilderPage';
+
+export function App() {
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route path="/login" element={<LoginPage />} />
+        <Route element={<AppShell />}>
+          <Route path="/wms/dashboard" element={<DashboardPage />} />
+          <Route path="/wms/inventory" element={<InventoryPlaceholderPage />} />
+          <Route path="/studio/apps" element={<StudioBuilderPage />} />
+          <Route path="/studio/workflows" element={<WorkflowBuilderPage />} />
+          <Route
+            path="/admin/tenants"
+            element={
+              <ModulePlaceholderPage
+                title="Tenants & 3PL Inventory Owners"
+                detail="Scheduled for Sprint S03 (WOS-TEN-001..004)."
+              />
+            }
+          />
+          <Route
+            path="/admin/roles"
+            element={
+              <ModulePlaceholderPage
+                title="Roles, Permissions & FLS Matrix"
+                detail="Scheduled for Sprint S04 (WOS-IAM-003..004)."
+              />
+            }
+          />
+          <Route
+            path="/portal"
+            element={
+              <ModulePlaceholderPage
+                title="3PL Customer Portal"
+                detail="Scoped strictly by owner_account_id."
+              />
+            }
+          />
+        </Route>
+        <Route path="*" element={<Navigate to="/wms/dashboard" replace />} />
+      </Routes>
+    </BrowserRouter>
+  );
+}

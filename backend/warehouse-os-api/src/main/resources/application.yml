@@ -1,0 +1,33 @@
+spring:
+  application:
+    name: warehouse-os-api
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:dev}
+
+server:
+  port: ${SERVER_PORT:8080}
+  shutdown: graceful
+
+warehouseos:
+  version: 0.1.0-SNAPSHOT
+
+logging:
+  pattern:
+    console: "%d{ISO8601} %-5level [%X{correlationId:-none}] %logger{36} - %msg%n"
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: when-authorized
+      probes:
+        enabled: true
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html

@@ -1,0 +1,617 @@
+openapi: 3.1.0
+info:
+  title: WarehouseOS (WOS) Core & Low-Code Platform API
+  version: 1.0.0
+  description: |
+    Official REST API Contract v1.0 (WOS-API-001) for WarehouseOS.
+    Stack: Java 21 + Spring Boot 3.x + Spring Security + PostgreSQL (RLS + 3PL owner_account_id).
+    Conventions:
+      - Base path: /api/v1
+      - Errors: RFC 9457 application/problem+json with WOS-* error codes
+      - Precision: Quantities & monetary values serialized as decimal strings (never JS float)
+      - Mutating stock/payment endpoints REQUIRE Idempotency-Key (UUIDv7)
+      - Tenant context derived from verified JWT principal (X-Tenant-Id cannot override unauthorized scope)
+servers:
+  - url: https://api.warehouseos.local/api/v1
+    description: Local / Staging placeholder
+tags:
+  - name: Auth
+  - name: Tenants
+  - name: Organizations & 3PL Owners
+  - name: IAM
+  - name: Warehouses
+  - name: Products
+  - name: Inventory
+  - name: Inbound
+  - name: Outbound & Execution
+  - name: Low-Code Studio
+  - name: Workflows & Approvals
+  - name: Reports & Audit
+
+security:
+  - bearerAuth: []
+
+paths:
+  /auth/login:
+    post:
+      tags: [Auth]
+      summary: Authenticate user and issue JWT access + rotating refresh cookie
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string, format: password }
+                mfaCode: { type: string, pattern: '^[0-9]{6}$' }
+      responses:
+        '200':
+          description: Authenticated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenResponse'
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /auth/refresh:
+    post:
+      tags: [Auth]
+      summary: Rotate refresh token and issue fresh access token
+      security: []
+      responses:
+        '200':
+          description: Token refreshed
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TokenResponse' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /tenants:
+    post:
+      tags: [Tenants]
+      summary: Provision a new isolated tenant (Platform Admin only)
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, code, adminEmail]
+              properties:
+                name: { type: string, maxLength: 160 }
+                code: { type: string, pattern: '^[a-z0-9-]+$' }
+                planTier: { type: string, enum: [STARTER, GROWTH, ENTERPRISE, 3PL] }
+                adminEmail: { type: string, format: email }
+      responses:
+        '201': { description: Tenant created }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /organizations/{orgId}/owner-accounts:
+    get:
+      tags: [Organizations & 3PL Owners]
+      summary: List internal and 3PL client inventory owner accounts
+      parameters:
+        - $ref: '#/components/parameters/OrgIdPath'
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+      responses:
+        '200': { description: Paged owner accounts }
+    post:
+      tags: [Organizations & 3PL Owners]
+      summary: Create a 3PL inventory owner account
+      parameters:
+        - $ref: '#/components/parameters/OrgIdPath'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [code, name, ownerType]
+              properties:
+                code: { type: string }
+                name: { type: string }
+                ownerType: { type: string, enum: [INTERNAL, 3PL_CLIENT] }
+      responses:
+        '201': { description: Owner account created }
+
+  /iam/roles:
+    get:
+      tags: [IAM]
+      summary: List tenant roles & permission counts
+      responses:
+        '200': { description: Roles list }
+    post:
+      tags: [IAM]
+      summary: Create custom RBAC role with permissions and FLS policy
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, permissions]
+              properties:
+                name: { type: string }
+                permissions: { type: array, items: { type: string } }
+                fieldPolicies: { type: object, additionalProperties: { type: string, enum: [READ_WRITE, READ_ONLY, HIDDEN] } }
+      responses:
+        '201': { description: Role created }
+
+  /warehouses:
+    get:
+      tags: [Warehouses]
+      summary: List warehouses within user's authorized scope
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+      responses:
+        '200': { description: Paged warehouses }
+    post:
+      tags: [Warehouses]
+      summary: Create warehouse
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [orgId, code, name, warehouseType]
+              properties:
+                orgId: { type: string, format: uuid }
+                code: { type: string, maxLength: 32 }
+                name: { type: string }
+                warehouseType: { type: string, enum: [GENERAL, RM, FG, QUARANTINE, RETURNS, 3PL] }
+      responses:
+        '201': { description: Warehouse created }
+
+  /warehouses/{warehouseId}/locations:
+    get:
+      tags: [Warehouses]
+      summary: List/search zones, aisles, racks, bins & docks
+      parameters:
+        - $ref: '#/components/parameters/WarehouseIdPath'
+        - { name: barcode, in: query, schema: { type: string } }
+        - { name: locationType, in: query, schema: { type: string, enum: [BULK, PICK_FACE, DOCK, STAGING, QC, QUARANTINE] } }
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+      responses:
+        '200': { description: Paged locations }
+    post:
+      tags: [Warehouses]
+      summary: Create bin location (or bulk-generate via /locations/bulk)
+      parameters:
+        - $ref: '#/components/parameters/WarehouseIdPath'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [zoneId, code, barcode, locationType]
+              properties:
+                zoneId: { type: string, format: uuid }
+                code: { type: string }
+                barcode: { type: string }
+                locationType: { type: string, enum: [BULK, PICK_FACE, DOCK, STAGING, QC, QUARANTINE] }
+                maxWeightKg: { $ref: '#/components/schemas/DecimalString' }
+                maxVolumeM3: { $ref: '#/components/schemas/DecimalString' }
+      responses:
+        '201': { description: Location created }
+
+  /products:
+    get:
+      tags: [Products]
+      summary: Search products & SKUs (barcode, SKU, category, custom fields)
+      parameters:
+        - { name: q, in: query, schema: { type: string } }
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+      responses:
+        '200': { description: Paged products }
+    post:
+      tags: [Products]
+      summary: Create product & default SKU
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [sku, name, baseUomId, trackingMode]
+              properties:
+                sku: { type: string }
+                name: { type: string }
+                baseUomId: { type: string, format: uuid }
+                trackingMode: { type: string, enum: [NONE, LOT, SERIAL, LOT_EXPIRY] }
+                barcodes: { type: array, items: { type: string } }
+                customFields: { type: object }
+      responses:
+        '201': { description: Product created }
+        '422': { $ref: '#/components/responses/ValidationError' }
+
+  /inventory/balances:
+    get:
+      tags: [Inventory]
+      summary: Query stock balances (OnHand, Reserved, Blocked, Available) — WOS-INV-001
+      parameters:
+        - { name: warehouseId, in: query, required: true, schema: { type: string, format: uuid } }
+        - { name: ownerAccountId, in: query, schema: { type: string, format: uuid } }
+        - { name: sku, in: query, schema: { type: string } }
+        - { name: barcode, in: query, schema: { type: string } }
+        - { name: locationCode, in: query, schema: { type: string } }
+        - { name: stockStatus, in: query, schema: { type: string, enum: [AVAILABLE, QUARANTINE, DAMAGED, BLOCKED, IN_TRANSIT] } }
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+      responses:
+        '200':
+          description: Paged balances
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InventoryBalancePage'
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /inventory/movements:
+    get:
+      tags: [Inventory]
+      summary: Read immutable stock ledger entries by SKU/location/date
+      parameters:
+        - { name: warehouseId, in: query, required: true, schema: { type: string, format: uuid } }
+        - { name: skuId, in: query, schema: { type: string, format: uuid } }
+        - { name: from, in: query, schema: { type: string, format: date-time } }
+        - { name: to, in: query, schema: { type: string, format: date-time } }
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+      responses:
+        '200': { description: Paged immutable movements }
+    post:
+      tags: [Inventory]
+      summary: Post atomic stock movement / adjustment / transfer (double-entry, locked)
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PostMovementsRequest'
+      responses:
+        '201': { description: Movements committed }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+
+  /receipts:
+    post:
+      tags: [Inbound]
+      summary: Submit Goods Receipt Note (GRN) against PO/ASN (idempotent)
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [warehouseId, ownerAccountId, lines]
+              properties:
+                purchaseOrderId: { type: string, format: uuid }
+                warehouseId: { type: string, format: uuid }
+                ownerAccountId: { type: string, format: uuid }
+                lines:
+                  type: array
+                  minItems: 1
+                  items:
+                    type: object
+                    required: [skuId, dockLocationId, qtyReceived]
+                    properties:
+                      skuId: { type: string, format: uuid }
+                      dockLocationId: { type: string, format: uuid }
+                      qtyReceived: { $ref: '#/components/schemas/DecimalString' }
+                      qtyDamaged: { $ref: '#/components/schemas/DecimalString' }
+                      lotNo: { type: string }
+                      expiryDate: { type: string, format: date }
+      responses:
+        '201': { description: GRN posted; putaway/QC tasks created via Outbox }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /putaway-tasks/{taskId}/confirm:
+    post:
+      tags: [Inbound]
+      summary: Confirm directed putaway via barcode scan
+      parameters:
+        - { name: taskId, in: path, required: true, schema: { type: string, format: uuid } }
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [destinationBarcode, qty]
+              properties:
+                destinationBarcode: { type: string }
+                qty: { $ref: '#/components/schemas/DecimalString' }
+      responses:
+        '200': { description: Putaway completed atomically }
+
+  /sales-orders:
+    post:
+      tags: [Outbound & Execution]
+      summary: Create outbound sales/dispatch order
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '201': { description: Order created }
+
+  /allocations:
+    post:
+      tags: [Outbound & Execution]
+      summary: Allocate & reserve available stock (FIFO/FEFO/LIFO policy)
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [salesOrderId, policy]
+              properties:
+                salesOrderId: { type: string, format: uuid }
+                policy: { type: string, enum: [FIFO, FEFO, LIFO] }
+      responses:
+        '200': { description: Allocation result including any shortfall lines }
+
+  /pick-tasks/{taskId}/confirm:
+    post:
+      tags: [Outbound & Execution]
+      summary: Confirm pick task by scanning bin & SKU barcode (supports short-pick)
+      parameters:
+        - { name: taskId, in: path, required: true, schema: { type: string, format: uuid } }
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [locationBarcode, skuBarcode, qtyPicked]
+              properties:
+                locationBarcode: { type: string }
+                skuBarcode: { type: string }
+                qtyPicked: { $ref: '#/components/schemas/DecimalString' }
+                shortPickReason: { type: string }
+      responses:
+        '200': { description: Pick confirmed }
+
+  /packing:
+    post:
+      tags: [Outbound & Execution]
+      summary: Record packed carton dimensions/weight & request shipping label
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '201': { description: Carton packed }
+
+  /shipments/{shipmentId}/dispatch:
+    post:
+      tags: [Outbound & Execution]
+      summary: Confirm shipment dispatch (posts outbound stock ledger & emits alerts)
+      parameters:
+        - { name: shipmentId, in: path, required: true, schema: { type: string, format: uuid } }
+        - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '200': { description: Dispatched }
+
+  /studio/apps:
+    get:
+      tags: [Low-Code Studio]
+      summary: List custom low-code applications & versions
+      responses:
+        '200': { description: App list }
+    post:
+      tags: [Low-Code Studio]
+      summary: Create custom app in DRAFT status
+      responses:
+        '201': { description: App draft created }
+
+  /studio/entities:
+    post:
+      tags: [Low-Code Studio]
+      summary: Define custom entity metadata (fields, relations, permissions)
+      responses:
+        '201': { description: Entity definition created }
+
+  /studio/apps/{appId}/publish:
+    post:
+      tags: [Low-Code Studio]
+      summary: Validate & publish immutable app version (Draft -> Published)
+      parameters:
+        - { name: appId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: Immutable version published }
+        '422': { $ref: '#/components/responses/ValidationError' }
+
+  /studio/data/{entityApiName}:
+    get:
+      tags: [Low-Code Studio]
+      summary: Query dynamic custom entity records (FLS & RBAC enforced)
+      parameters:
+        - { name: entityApiName, in: path, required: true, schema: { type: string } }
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+      responses:
+        '200': { description: Paged custom records }
+    post:
+      tags: [Low-Code Studio]
+      summary: Create custom entity record (metadata-validated)
+      parameters:
+        - { name: entityApiName, in: path, required: true, schema: { type: string } }
+      responses:
+        '201': { description: Custom record created }
+
+  /workflows:
+    post:
+      tags: [Workflows & Approvals]
+      summary: Save visual workflow DAG draft (immutable once published)
+      responses:
+        '201': { description: Workflow draft saved }
+
+  /workflows/{workflowId}/approvals/{approvalId}/decision:
+    post:
+      tags: [Workflows & Approvals]
+      summary: Approve or reject a pending workflow approval step
+      parameters:
+        - { name: workflowId, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: approvalId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [decision]
+              properties:
+                decision: { type: string, enum: [APPROVE, REJECT] }
+                comment: { type: string, maxLength: 500 }
+      responses:
+        '200': { description: Decision recorded; workflow resumed }
+
+  /reports/{reportKey}:
+    get:
+      tags: [Reports & Audit]
+      summary: Execute scoped operational report (inventory, receiving, fulfillment, aging)
+      parameters:
+        - { name: reportKey, in: path, required: true, schema: { type: string } }
+        - { name: format, in: query, schema: { type: string, enum: [JSON, CSV, XLSX] } }
+      responses:
+        '200': { description: Report payload or streamed file }
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  parameters:
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      description: Client-generated UUIDv7 preventing duplicate transactions on retry
+      schema: { type: string, format: uuid }
+    OrgIdPath:
+      name: orgId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    WarehouseIdPath:
+      name: warehouseId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    Page:
+      name: page
+      in: query
+      schema: { type: integer, minimum: 0, default: 0 }
+    Size:
+      name: size
+      in: query
+      schema: { type: integer, minimum: 1, maximum: 200, default: 25 }
+
+  schemas:
+    DecimalString:
+      type: string
+      pattern: '^-?[0-9]+(\.[0-9]{1,6})?$'
+      example: '125.500000'
+    TokenResponse:
+      type: object
+      properties:
+        accessToken: { type: string }
+        expiresInSeconds: { type: integer }
+        tenantId: { type: string, format: uuid }
+        userId: { type: string, format: uuid }
+        permissions: { type: array, items: { type: string } }
+    InventoryBalanceRow:
+      type: object
+      properties:
+        warehouseId: { type: string, format: uuid }
+        ownerAccountId: { type: string, format: uuid }
+        locationCode: { type: string }
+        sku: { type: string }
+        lotNo: { type: string, nullable: true }
+        stockStatus: { type: string }
+        qtyOnHand: { $ref: '#/components/schemas/DecimalString' }
+        qtyReserved: { $ref: '#/components/schemas/DecimalString' }
+        qtyBlocked: { $ref: '#/components/schemas/DecimalString' }
+        qtyAvailable: { $ref: '#/components/schemas/DecimalString' }
+    InventoryBalancePage:
+      type: object
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/InventoryBalanceRow' } }
+        page: { type: integer }
+        size: { type: integer }
+        totalElements: { type: integer }
+    PostMovementsRequest:
+      type: object
+      required: [transactionRefId, movementType, legs]
+      properties:
+        transactionRefId: { type: string, format: uuid }
+        movementType: { type: string, enum: [OPENING, RECEIPT, PUTAWAY, TRANSFER, ADJUST, PICK, PACK, SHIP, RETURN, SCRAP] }
+        reasonCode: { type: string }
+        referenceType: { type: string }
+        referenceId: { type: string, format: uuid }
+        legs:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            required: [warehouseId, ownerAccountId, locationId, skuId, stockStatus, qtyDelta]
+            properties:
+              warehouseId: { type: string, format: uuid }
+              ownerAccountId: { type: string, format: uuid }
+              locationId: { type: string, format: uuid }
+              skuId: { type: string, format: uuid }
+              lotId: { type: string, format: uuid }
+              stockStatus: { type: string }
+              qtyDelta: { $ref: '#/components/schemas/DecimalString' }
+    ProblemDetail:
+      type: object
+      required: [title, status, code]
+      properties:
+        type: { type: string }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
+        code: { type: string }
+        correlationId: { type: string }
+        fieldErrors:
+          type: array
+          items:
+            type: object
+            properties:
+              field: { type: string }
+              message: { type: string }
+
+  responses:
+    Unauthorized:
+      description: Unauthorized (WOS-AUTH-401)
+      content: { application/problem+json: { schema: { $ref: '#/components/schemas/ProblemDetail' } } }
+    Forbidden:
+      description: Forbidden (WOS-AUTH-403 / WOS-TEN-403)
+      content: { application/problem+json: { schema: { $ref: '#/components/schemas/ProblemDetail' } } }
+    Conflict:
+      description: Conflict (WOS-INV-409 / WOS-IDEM-409 / WOS-OPT-409)
+      content: { application/problem+json: { schema: { $ref: '#/components/schemas/ProblemDetail' } } }
+    ValidationError:
+      description: Validation Failed (WOS-GEN-422 / WOS-META-422)
+      content: { application/problem+json: { schema: { $ref: '#/components/schemas/ProblemDetail' } } }

@@ -1,0 +1,2 @@
+/** Bounded module: warehouse. Follow WOS-ARC-002 (api/application/domain/infrastructure/events). */
+package com.warehouseos.warehouse;

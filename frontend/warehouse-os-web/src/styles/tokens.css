@@ -1,0 +1,24 @@
+:root {
+  --wos-bg: #f4f6f9;
+  --wos-surface: #ffffff;
+  --wos-border: #e2e8f0;
+  --wos-text: #0f172a;
+  --wos-text-muted: #475569;
+  --wos-primary: #1d4ed8;
+  --wos-primary-hover: #1e40af;
+  --wos-sidebar: #0f172a;
+  --wos-sidebar-text: #cbd5e1;
+  --wos-sidebar-active: #1e293b;
+  --wos-green: #15803d;
+  --wos-green-bg: #dcfce7;
+  --wos-amber: #b45309;
+  --wos-amber-bg: #fef3c7;
+  --wos-red: #b91c1c;
+  --wos-red-bg: #fee2e2;
+  --wos-radius: 10px;
+  --wos-font: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+* { box-sizing: border-box; }
+html, body, #root { height: 100%; margin: 0; font-family: var(--wos-font); color: var(--wos-text); background: var(--wos-bg); }
+.tabular { font-variant-numeric: tabular-nums; }

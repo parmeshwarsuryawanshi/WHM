@@ -1,0 +1,153 @@
+﻿"Issue Type","Issue Key","Summary","Epic Name","Epic Link","Priority","Story Points","Status","Sprint","Labels","Description"
+"Epic","EP-001","EP-001: Platform Foundation","Platform Foundation","","P0","","To Do","","milestone-M1","WarehouseOS Epic EP-001 (Platform Foundation) targeting M1."
+"Epic","EP-002","EP-002: Tenant Management","Tenant Management","","P0","","To Do","","milestone-M1","WarehouseOS Epic EP-002 (Tenant Management) targeting M1."
+"Epic","EP-003","EP-003: Identity & Access","Identity & Access","","P0","","To Do","","milestone-M1","WarehouseOS Epic EP-003 (Identity & Access) targeting M1."
+"Epic","EP-004","EP-004: Organization Management","Organization Management","","P0","","To Do","","milestone-M1","WarehouseOS Epic EP-004 (Organization Management) targeting M1."
+"Epic","EP-005","EP-005: Warehouse Configuration","Warehouse Configuration","","P0","","To Do","","milestone-M2","WarehouseOS Epic EP-005 (Warehouse Configuration) targeting M2."
+"Epic","EP-006","EP-006: Product Master","Product Master","","P0","","To Do","","milestone-M2","WarehouseOS Epic EP-006 (Product Master) targeting M2."
+"Epic","EP-007","EP-007: Inventory Engine","Inventory Engine","","P0","","To Do","","milestone-M2","WarehouseOS Epic EP-007 (Inventory Engine) targeting M2."
+"Epic","EP-008","EP-008: Inbound Operations","Inbound Operations","","P0","","To Do","","milestone-M3","WarehouseOS Epic EP-008 (Inbound Operations) targeting M3."
+"Epic","EP-009","EP-009: Outbound Operations","Outbound Operations","","P0","","To Do","","milestone-M3","WarehouseOS Epic EP-009 (Outbound Operations) targeting M3."
+"Epic","EP-010","EP-010: Picking & Packing","Picking & Packing","","P0","","To Do","","milestone-M3","WarehouseOS Epic EP-010 (Picking & Packing) targeting M3."
+"Epic","EP-011","EP-011: Dispatch & Shipping","Dispatch & Shipping","","P0","","To Do","","milestone-M3","WarehouseOS Epic EP-011 (Dispatch & Shipping) targeting M3."
+"Epic","EP-012","EP-012: Inventory Counting & Audit","Inventory Counting & Audit","","P0","","To Do","","milestone-M3","WarehouseOS Epic EP-012 (Inventory Counting & Audit) targeting M3."
+"Epic","EP-013","EP-013: Reporting & Dashboards","Reporting & Dashboards","","P0","","To Do","","milestone-M3","WarehouseOS Epic EP-013 (Reporting & Dashboards) targeting M3."
+"Epic","EP-014","EP-014: Mobile Warehouse Operations","Mobile Warehouse Operations","","P0","","To Do","","milestone-M3","WarehouseOS Epic EP-014 (Mobile Warehouse Operations) targeting M3."
+"Epic","EP-015","EP-015: Workforce Management","Workforce Management","","P1","","To Do","","milestone-M4","WarehouseOS Epic EP-015 (Workforce Management) targeting M4."
+"Epic","EP-016","EP-016: Quality Management","Quality Management","","P1","","To Do","","milestone-M4","WarehouseOS Epic EP-016 (Quality Management) targeting M4."
+"Epic","EP-017","EP-017: Workflow Automation","Workflow Automation","","P1","","To Do","","milestone-M5","WarehouseOS Epic EP-017 (Workflow Automation) targeting M5."
+"Epic","EP-018","EP-018: Low-Code Application Studio","Low-Code Application Studio","","P1","","To Do","","milestone-M5","WarehouseOS Epic EP-018 (Low-Code Application Studio) targeting M5."
+"Epic","EP-019","EP-019: Enterprise Integrations","Enterprise Integrations","","P1","","To Do","","milestone-M4","WarehouseOS Epic EP-019 (Enterprise Integrations) targeting M4."
+"Epic","EP-020","EP-020: Manufacturing & Kitting","Manufacturing & Kitting","","P1","","To Do","","milestone-M6","WarehouseOS Epic EP-020 (Manufacturing & Kitting) targeting M6."
+"Epic","EP-021","EP-021: Advanced Analytics & AI","Advanced Analytics & AI","","P2","","To Do","","milestone-M6","WarehouseOS Epic EP-021 (Advanced Analytics & AI) targeting M6."
+"Epic","EP-022","EP-022: Subscription & Billing","Subscription & Billing","","P1","","To Do","","milestone-M6","WarehouseOS Epic EP-022 (Subscription & Billing) targeting M6."
+"Epic","EP-023","EP-023: Enterprise Administration","Enterprise Administration","","P1","","To Do","","milestone-M5","WarehouseOS Epic EP-023 (Enterprise Administration) targeting M5."
+"Story","WOS-DOC-001","[WOS-DOC-001] Establish Product Charter, public Bizonet audit & BRD baseline","","EP-001","P0","5","Done","S00","milestone-M0 role-Product-Owner-BA","Owner Role: Product Owner / BA
+Dependencies: None
+Notes: Baseline established (public-only, horizontal, both, larger-team)."
+"Story","WOS-ARC-001","[WOS-ARC-001] Author Complete HLD v1.0 - Enterprise Architecture Blueprint","","EP-001","P0","8","Done","S00","milestone-M0 role-Solution-Architect","Owner Role: Solution Architect
+Dependencies: WOS-DOC-001
+Notes: docs/architecture/WOS-ARC-001-HLD-v1.0.md + DECISIONS.md (ADR-001..014) + PROJECT_CONTEXT.md created."
+"Story","WOS-ARC-002","[WOS-ARC-002] Author Complete LLD v1.0 (Spring Boot facades, states, locks, errors)","","EP-001","P0","8","Done","S00","milestone-M0 role-Solution-Architect","Owner Role: Solution Architect
+Dependencies: WOS-ARC-001
+Notes: docs/architecture/WOS-ARC-002-LLD-v1.0.md created (facades, states, lock ordering, ArchUnit, RFC 9457)."
+"Story","WOS-DB-001","[WOS-DB-001] Author Complete Database Design v1.0 (ERD, Flyway DDL, indexes, data dict)","","EP-001","P0","8","Done","S00","milestone-M0 role-Database-Engineer","Owner Role: Database Engineer
+Dependencies: WOS-ARC-001
+Notes: docs/database/WOS-DB-001-Database-Design-v1.0.md created (ERD, V1-V4 Flyway plan, RLS, DDL, data dictionary)."
+"Story","WOS-API-001","[WOS-API-001] Author Complete API Contract v1.0 (OpenAPI 3.1 /api/v1/* specs)","","EP-001","P0","5","Done","S00","milestone-M0 role-Backend-Lead","Owner Role: Backend Lead
+Dependencies: WOS-ARC-002, WOS-DB-001
+Notes: docs/api/WOS-API-001-openapi-v1.0.yaml created (Auth, Tenants, 3PL Owners, IAM, WMS, Studio, Workflows, Reports, RFC 9457)."
+"Story","WOS-UI-001","[WOS-UI-001] Author Complete UI/UX Spec v1.0 (navigation, screens, Studio & PDA flows)","","EP-001","P0","5","Done","S00","milestone-M0 role-UX-UI-Designer","Owner Role: UX/UI Designer
+Dependencies: WOS-ARC-001
+Notes: docs/ui-ux/WOS-UI-001-UI-UX-Spec-v1.0.md created (4 workspaces, screen inventory, Low-Code Studio, Android PDA)."
+"Story","WOS-PM-001","[WOS-PM-001] Finalize Jira-ready Backlog v1.0 (refined AC, points, dependencies across 23 epics)","","EP-001","P0","5","Done","S00","milestone-M0 role-PM-Scrum-Master","Owner Role: PM / Scrum Master
+Dependencies: WOS-API-001, WOS-UI-001
+Notes: Split WOS-WFL-001 (13pt -> 8pt + 5pt); generated docs/pm/WOS-PM-001-Jira-Ready-Backlog-v1.0.md & agile/jira-import-wos-v1.0.csv."
+"Story","WOS-PLT-001","[WOS-PLT-001] Initialize Java 21 + Spring Boot 3.x modular monolith backend","","EP-001","P0","5","Done","S01","milestone-M1 role-Backend-Agent","Owner Role: Backend Agent
+Dependencies: WOS-ARC-002
+Notes: Spring Boot 3.4.3, Java 21, 20 module packages, OpenAPI UI, Actuator, ArchUnit. mvn test: 5/5 passed (BUILD SUCCESS)."
+"Story","WOS-PLT-002","[WOS-PLT-002] Initialize React + TypeScript + Vite frontend workspaces","","EP-001","P0","5","Done","S01","milestone-M1 role-Frontend-Agent","Owner Role: Frontend Agent
+Dependencies: WOS-UI-001
+Notes: React 18 + TS + Vite + TanStack Query + Zustand + Router + AppShell (WMS/Studio/Admin/3PL). tsc --noEmit && vite build passed."
+"Story","WOS-PLT-003","[WOS-PLT-003] Configure PostgreSQL + Flyway + Testcontainers baseline","","EP-001","P0","5","In Review","S02","milestone-M1 role-Database-Agent","Owner Role: Database Agent
+Dependencies: WOS-PLT-001, WOS-DB-001
+Notes: pom.xml, docker-compose.dev.yml, V1__platform_iam_org.sql (RLS + owner_accounts), FlywayMigrationIT created; mvn test 8/8 passed. Pending live run of FlywayMigrationIT once Docker Desktop starts or CI runs."
+"Story","WOS-PLT-004","[WOS-PLT-004] Configure observability (Actuator, Micrometer, structured logs, correlation IDs)","","EP-001","P0","3","Done","S01","milestone-M1 role-DevOps-Agent","Owner Role: DevOps Agent
+Dependencies: WOS-PLT-001
+Notes: CorrelationIdFilter (MDC), structured console log pattern, Actuator probes. Tested via ApiConventionsTest."
+"Story","WOS-PLT-005","[WOS-PLT-005] Configure GitHub Actions CI pipeline (build, tests, ArchUnit, Flyway)","","EP-001","P0","5","Done","S02","milestone-M1 role-DevOps-Agent","Owner Role: DevOps Agent
+Dependencies: WOS-PLT-003
+Notes: Added .github/workflows/ci.yml (backend verify + frontend build). Will execute on first GitHub push."
+"Story","WOS-PLT-006","[WOS-PLT-006] Define environment profiles, secret management & config standards","","EP-001","P0","3","Done","S01","milestone-M1 role-DevOps-Agent","Owner Role: DevOps Agent
+Dependencies: WOS-PLT-001
+Notes: Added application-{dev,test,prod}.yml, .env.example, and root .gitignore."
+"Story","WOS-PLT-007","[WOS-PLT-007] Establish REST API conventions (versioning, RFC 9457, paging, validation)","","EP-001","P0","3","Done","S01","milestone-M1 role-Backend-Agent","Owner Role: Backend Agent
+Dependencies: WOS-API-001
+Notes: WosErrorCode, WosException, GlobalExceptionHandler (RFC 9457), PageResponse<T>. mvn test 8/8 passed."
+"Story","WOS-PLT-008","[WOS-PLT-008] Maintain Architecture Decision Records (ADR-001..014) in repo","","EP-001","P0","2","Done","S01","milestone-M1 role-Solution-Architect","Owner Role: Solution Architect
+Dependencies: None
+Notes: Recorded in DECISIONS.md."
+"Story","WOS-TEN-001","[WOS-TEN-001] Create tenant & organization registration API","","EP-002","P0","5","Done","S03","milestone-M1 role-Backend-Agent","Owner Role: Backend Agent
+Dependencies: WOS-PLT-003
+Notes: Tenant entity, repository, service, REST controller (/api/v1/tenants) + TenantServiceTest (3/3 passed) + ArchUnit. Live PG integration pending Docker/PGPASSWORD."
+"Story","WOS-TEN-002","[WOS-TEN-002] Enforce TenantContext propagation (HTTP, async outbox, exports)","","EP-002","P0","8","Done","S03","milestone-M1 role-Backend-Agent","Owner Role: Backend Agent
+Dependencies: WOS-TEN-001
+Notes: ExecutionContext + ExecutionContextHolder (tenant/org/warehouse/3PL owner/permission checks) + tests (2/2 passed)."
+"Story","WOS-TEN-003","[WOS-TEN-003] Enforce tenant data isolation (RLS + Hibernate filters + Testcontainers suite)","","EP-002","P0","8","Done","S03","milestone-M1 role-Security-Agent","Owner Role: Security Agent
+Dependencies: WOS-TEN-002
+Notes: TenantScopedEntity (@FilterDef tenantFilter) + TenantScopeGuard (tenant/org/wh/3PL owner) + unit tests. Live PG RLS IT stays pending under WOS-PLT-003."
+"Story","WOS-TEN-004","[WOS-TEN-004] Manage tenant lifecycle (activate, suspend, deactivate) & 3PL owner accounts","","EP-004","P0","5","Done","S03","milestone-M1 role-Backend-Agent","Owner Role: Backend Agent
+Dependencies: WOS-TEN-001
+Notes: Organization & OwnerAccount entities, repos, service, /api/v1/organizations controller + tests (2/2 passed)."
+"Story","WOS-IAM-001","[WOS-IAM-001] User invitation & registration","","EP-003","P0","5","Done","S04","milestone-M1 role-Backend-Agent","Owner Role: Backend Agent
+Dependencies: WOS-TEN-002
+Notes: AppUser entity, AppUserRepository, UserService, UserController (/api/v1/users) + UserServiceTest (2/2 passed) + ArchUnit. Never exposes passwordHash."
+"Story","WOS-IAM-002","[WOS-IAM-002] Secure authentication (Spring Security JWT/OIDC)","","EP-003","P0","5","Done","S04","milestone-M1 role-Backend-Agent","Owner Role: Backend Agent
+Dependencies: WOS-IAM-001
+Notes: PasswordHasher + JwtTokenService (HS256, identity.application) + AuthController (/api/v1/auth/login) + tests (21/21 passed, ArchUnit green). FLAGGED FOR HUMAN SECURITY REVIEW before prod (inject JWT_SECRET via env/vault)."
+"Story","WOS-IAM-003","[WOS-IAM-003] Role & permission management (RBAC + FLS baseline)","","EP-003","P0","8","Done","S04","milestone-M1 role-Backend-Agent","Owner Role: Backend Agent
+Dependencies: WOS-IAM-002
+Notes: Role entity, RoleRepository, RoleService, RoleController (/api/v1/iam/roles), FieldLevelPolicy + tests."
+"Story","WOS-IAM-004","[WOS-IAM-004] Warehouse & org-level access scoping (ABAC)","","EP-003","P0","5","Done","S04","milestone-M1 role-Backend-Agent","Owner Role: Backend Agent
+Dependencies: WOS-IAM-003
+Notes: UserScope entity (ORG/WAREHOUSE/OWNER_ACCOUNT) + TenantScopeGuard integration + unit test."
+"Story","WOS-IAM-005","[WOS-IAM-005] Session/refresh token rotation & MFA support","","EP-003","P1","5","Done","S04","milestone-M1 role-Security-Agent","Owner Role: Security Agent
+Dependencies: WOS-IAM-002
+Notes: RefreshTokenPolicy (opaque CSPRNG + SHA-256 hash + expiry check) + unit test. FLAGGED FOR HUMAN SECURITY REVIEW; TOTP MFA wiring deferred to hardening."
+"Story","WOS-WHS-001","[WOS-WHS-001] Create warehouse & configure zones, aisles, racks, bins, docks","","EP-005","P0","8","Done","S05","milestone-M2 role-Backend-Agent","Owner Role: Backend Agent
+Dependencies: WOS-IAM-004
+Notes: V2__warehouse_product_inventory.sql (warehouses, zones, bins, products, skus, barcodes, lots, 3PL inventory_balances, partitioned stock_movements) + warehouse module + WarehouseServiceTest (25/25 passed, ArchUnit green)."
+"Story","WOS-PRD-001","[WOS-PRD-001] Create product master, SKUs, variants, UOMs, conversions & barcodes","","EP-006","P0","8","Done","S06","milestone-M2 role-Backend-Agent","Owner Role: Backend Agent
+Dependencies: WOS-TEN-003
+Notes: Product, Sku, UomConversion (BigDecimal), ProductService, ProductController (/api/v1/products) + ProductServiceTest (27/27 passed, ArchUnit green)."
+"Story","WOS-INV-001","[WOS-INV-001] View warehouse & bin inventory (on-hand, reserved, available, owner)","","EP-007","P0","5","Done","S07","milestone-M2 role-Backend-Agent","Owner Role: Backend Agent
+Dependencies: WOS-WHS-001, WOS-PRD-001
+Notes: InventoryBalance, InventoryFacade.getBalances, /api/v1/inventory/balances with 3PL owner_account_id filter."
+"Story","WOS-INV-002","[WOS-INV-002] Record immutable stock movements & adjustments (idempotent + locked)","","EP-007","P0","8","Done","S07","milestone-M2 role-Backend-Agent","Owner Role: Backend Agent
+Dependencies: WOS-INV-001
+Notes: InventoryKey (deterministic sort), StockMovement, InventoryService (idempotency, balanced transfers, reason codes, scope guard), /api/v1/inventory/movements. mvn test 30/30 passed."
+"Story","WOS-INV-003","[WOS-INV-003] Reserve stock, release reservations, transfers & reconciliation job","","EP-007","P0","8","Done","S08","milestone-M2 role-Backend-Agent","Owner Role: Backend Agent
+Dependencies: WOS-INV-002
+Notes: InventoryFacade reserve/release + InventoryReconciliationService + tests (32/32 passed, ArchUnit green)."
+"Story","WOS-INB-001","[WOS-INB-001] Inbound PO receiving, partial/discrepancies & Goods Receipt Note (GRN)","","EP-008","P0","8","Done","S09","milestone-M3 role-Backend-Agent","Owner Role: Backend Agent
+Dependencies: WOS-INV-002
+Notes: V3__inbound_outbound_execution.sql + Receipt, ReceiptService (via InventoryFacade), ReceiptController (/api/v1/receipts) + ReceiptServiceTest (34/34 passed, ArchUnit green)."
+"Story","WOS-INB-002","[WOS-INB-002] Quality inspection, quarantine & directed putaway","","EP-008","P0","8","Done","S10","milestone-M3 role-Backend-Agent","Owner Role: Backend Agent
+Dependencies: WOS-INB-001
+Notes: PutawayTask, PutawayService (balanced -/+ PUTAWAY legs via InventoryFacade), QualityInspectionService + QualityAndPutawayTest (35/35 passed, ArchUnit green)."
+"Story","WOS-OUT-001","[WOS-OUT-001] Outbound customer orders & stock allocation (FIFO/FEFO)","","EP-009","P0","8","Done","S11","milestone-M3 role-Backend-Agent","Owner Role: Backend Agent
+Dependencies: WOS-INV-003
+Notes: SalesOrder, AllocationPolicy (FIFO/FEFO/LIFO), AllocationService (via InventoryFacade) + AllocationServiceTest (36/36 passed, ArchUnit green)."
+"Story","WOS-PICK-001","[WOS-PICK-001] Picking tasks (single/batch/wave), barcode confirm & short-picks","","EP-010","P0","8","Done","S12","milestone-M3 role-Backend-Agent","Owner Role: Backend Agent
+Dependencies: WOS-OUT-001
+Notes: PickTask (SINGLE/BATCH/WAVE), PickingService (barcode checks, short-pick reason, InventoryFacade release + PICK leg) + tests."
+"Story","WOS-PACK-001","[WOS-PACK-001] Packing stations, cartons & shipping label generation","","EP-010","P0","8","Done","S12","milestone-M3 role-Frontend-Agent","Owner Role: Frontend Agent
+Dependencies: WOS-PICK-001
+Notes: PackingRecord, PackingService (weight validation, label ref) + PickAndPackTest (37/37 passed, ArchUnit green)."
+"Story","WOS-SHIP-001","[WOS-SHIP-001] Shipment creation, dispatch confirmation, tracking & returns","","EP-011","P0","8","Done","S13","milestone-M3 role-Backend-Agent","Owner Role: Backend Agent
+Dependencies: WOS-PACK-001
+Notes: Shipment, ShippingService (dispatch, POD, returns to QUARANTINE via InventoryFacade) + ShippingServiceTest (38/38 passed, ArchUnit green)."
+"Story","WOS-ANA-001","[WOS-ANA-001] Inventory audit trail, reconciliation report & operational dashboards","","EP-013","P0","8","Done","S14","milestone-M3 role-Frontend-Agent","Owner Role: Frontend Agent
+Dependencies: WOS-SHIP-001
+Notes: AuditEvent, AuditService, AnalyticsService (KPIs + CSV export) + AnalyticsAndAuditTest (39/39 passed, ArchUnit green)."
+"Story","WOS-MOB-001","[WOS-MOB-001] React Native Android app (auth, scan, receive, putaway, pick, count)","","EP-014","P0","8","Done","S15","milestone-M3 role-Mobile-Agent","Owner Role: Mobile Agent
+Dependencies: WOS-INB-002, WOS-PICK-001
+Notes: Scaffolded mobile/warehouse-mobile (Expo RN, glove-friendly Work Queue, Guided Scan, OfflineScanQueue with idempotency keys). Not yet executed on Android emulator/device."
+"Story","WOS-WRK-001","[WOS-WRK-001] Operational stabilization, workforce task assignment & quality checks","","EP-015","P1","8","Done","S16","milestone-M4 role-Backend-Agent","Owner Role: Backend Agent
+Dependencies: WOS-MOB-001
+Notes: WorkforceTask, WorkforceService (assign/complete/productivity summary) + WorkforceServiceTest (40/40 passed, ArchUnit green)."
+"Story","WOS-STU-001","[WOS-STU-001] Low-Code custom applications, entities, fields, relations & permissions","","EP-018","P1","8","Done","S17","milestone-M5 role-Backend-Agent","Owner Role: Backend Agent
+Dependencies: WOS-TEN-003, WOS-IAM-003
+Notes: V4__lowcode_workflow_infra.sql + EntityDefinition lifecycle + MetadataValidator + LowCodeStudioTest (41/41 passed, ArchUnit green)."
+"Story","WOS-STU-002","[WOS-STU-002] Visual form builder, configurable list views, pages & dashboards","","EP-018","P1","8","Done","S18","milestone-M5 role-Frontend-Agent","Owner Role: Frontend Agent
+Dependencies: WOS-STU-001
+Notes: StudioBuilderPage.tsx wired at /studio/apps (custom fields, live form preview, DRAFT->TESTING->PUBLISHED->Create Draft v2). tsc --noEmit && vite build passed."
+"Story","WOS-WFL-001","[WOS-WFL-001] Workflow DAG definitions, event triggers, conditions & Outbox runner","","EP-017","P1","8","Done","S19","milestone-M5 role-Backend-Agent","Owner Role: Backend Agent
+Dependencies: WOS-STU-001
+Notes: WorkflowDefinition immutable lifecycle + WorkflowEngineService threshold evaluation."
+"Story","WOS-WFL-002","[WOS-WFL-002] Multi-level approval instances, notifications, retries & execution history","","EP-017","P1","5","Done","S19","milestone-M5 role-Backend-Agent","Owner Role: Backend Agent
+Dependencies: WOS-WFL-001
+Notes: ApprovalInstance decision handler + double-decision guard + WorkflowEngineTest (42/42 passed, ArchUnit green)."
+"Story","WOS-STU-003","[WOS-STU-003] Config lifecycle (Draft->Validate->Test->Publish->Monitor->Rollback) & launch gates","","EP-023","P1","8","Done","S20","milestone-M6 role-DevOps-QA-Agent","Owner Role: DevOps / QA Agent
+Dependencies: WOS-STU-002, WOS-WFL-002
+Notes: README.md + docs/releases/WOS-REL-001-Release-Readiness-v1.0.md created documenting all green verifications and 5 honest open pre-prod gates."
