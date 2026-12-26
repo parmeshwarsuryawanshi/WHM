@@ -3,6 +3,7 @@ import { AppShell } from './components/AppShell';
 import { DashboardPage, InventoryPlaceholderPage, LoginPage, ModulePlaceholderPage } from './pages/Pages';
 import { StudioBuilderPage } from './pages/StudioBuilderPage';
 import { WorkflowBuilderPage } from './pages/WorkflowBuilderPage';
+import { BillingPage } from './pages/BillingPage';
 
 export function App() {
   return (
@@ -12,6 +13,7 @@ export function App() {
         <Route element={<AppShell />}>
           <Route path="/wms/dashboard" element={<DashboardPage />} />
           <Route path="/wms/inventory" element={<InventoryPlaceholderPage />} />
+          <Route path="/wms/billing" element={<BillingPage />} />
           <Route path="/studio/apps" element={<StudioBuilderPage />} />
           <Route path="/studio/workflows" element={<WorkflowBuilderPage />} />
           <Route

@@ -5,6 +5,7 @@ import {
   ClipboardList,
   Layers,
   LayoutDashboard,
+  Receipt,
   ShieldCheck,
   Workflow,
 } from 'lucide-react';
@@ -14,6 +15,7 @@ const NAV_BY_WS: Record<WorkspaceId, Array<{ to: string; label: string; icon: ty
   wms: [
     { to: '/wms/dashboard', label: 'Command Center', icon: LayoutDashboard },
     { to: '/wms/inventory', label: 'Inventory Balances', icon: Boxes },
+    { to: '/wms/billing', label: 'GST Billing & Challan', icon: Receipt },
   ],
   studio: [
     { to: '/studio/apps', label: 'Apps & Entities', icon: Layers },
