@@ -7,10 +7,10 @@
   "sprintLengthWeeks": 2,
   "wipLimitPerStream": 2,
   "activeSprintId": "S20",
-  "lastUpdated": "2026-12-25",
+  "lastUpdated": "2026-12-26",
   "milestones": [
     { "id": "M0", "name": "Product Discovery, Architecture & Backlog", "sprints": ["S00"], "status": "DONE" },
-    { "id": "M1", "name": "Platform Foundation (Tenant, IAM, Org, CI/CD)", "sprints": ["S01", "S02", "S03", "S04"], "status": "IN_REVIEW" },
+    { "id": "M1", "name": "Platform Foundation (Tenant, IAM, Org, CI/CD)", "sprints": ["S01", "S02", "S03", "S04"], "status": "DONE" },
     { "id": "M2", "name": "WMS Foundation (Warehouse, SKU, Stock Ledger)", "sprints": ["S05", "S06", "S07", "S08"], "status": "DONE" },
     { "id": "M3", "name": "Core Operations (Inbound -> Dispatch & Mobile)", "sprints": ["S09", "S10", "S11", "S12", "S13", "S14", "S15"], "status": "DONE" },
     { "id": "M4", "name": "Enterprise Operations (Workforce, Quality, Integrations)", "sprints": ["S16"], "status": "DONE" },
@@ -45,7 +45,7 @@
   "sprints": [
     { "id": "S00", "name": "Phase 0: Discovery, Architecture & Design Specs", "milestoneId": "M0", "goal": "Freeze Charter, BRD, HLD v1.0, LLD v1.0, DB Design, API Spec, UI/UX Spec & Jira-ready Backlog", "status": "DONE" },
     { "id": "S01", "name": "Sprint 01: Architecture, Repo & Engineering Standards", "milestoneId": "M1", "goal": "Spring Boot + React/Vite repos, API standards, ADRs, observability baseline", "status": "DONE" },
-    { "id": "S02", "name": "Sprint 02: PostgreSQL, Flyway, CI/CD & Security Base", "milestoneId": "M1", "goal": "Flyway migrations, CI pipeline, Testcontainers, security baseline", "status": "IN_REVIEW" },
+    { "id": "S02", "name": "Sprint 02: PostgreSQL, Flyway, CI/CD & Security Base", "milestoneId": "M1", "goal": "Flyway migrations, CI pipeline, Testcontainers, security baseline", "status": "DONE" },
     { "id": "S03", "name": "Sprint 03: Tenant & Organization Management", "milestoneId": "M1", "goal": "Tenant CRUD, RLS isolation, org hierarchy & 3PL owner accounts", "status": "DONE" },
     { "id": "S04", "name": "Sprint 04: Auth, Roles & Permissions", "milestoneId": "M1", "goal": "JWT/OIDC, RBAC, warehouse scope, refresh tokens, audit, MFA", "status": "DONE" },
     { "id": "S05", "name": "Sprint 05: Warehouse & Location Configuration", "milestoneId": "M2", "goal": "Warehouses, zones, aisles, racks, bins, docks, capacity rules", "status": "DONE" },
@@ -76,7 +76,7 @@
 
     { "id": "WOS-PLT-001", "title": "Initialize Java 21 + Spring Boot 3.x modular monolith backend", "epicId": "EP-001", "milestoneId": "M1", "sprintId": "S01", "priority": "P0", "points": 5, "status": "DONE", "ownerRole": "Backend Agent", "dependsOn": ["WOS-ARC-002"], "completedAt": "2026-12-25", "notes": "Spring Boot 3.4.3, Java 21, 20 module packages, OpenAPI UI, Actuator, ArchUnit. mvn test: 5/5 passed (BUILD SUCCESS)." },
     { "id": "WOS-PLT-002", "title": "Initialize React + TypeScript + Vite frontend workspaces", "epicId": "EP-001", "milestoneId": "M1", "sprintId": "S01", "priority": "P0", "points": 5, "status": "DONE", "ownerRole": "Frontend Agent", "dependsOn": ["WOS-UI-001"], "completedAt": "2026-12-25", "notes": "React 18 + TS + Vite + TanStack Query + Zustand + Router + AppShell (WMS/Studio/Admin/3PL). tsc --noEmit && vite build passed." },
-    { "id": "WOS-PLT-003", "title": "Configure PostgreSQL + Flyway + Testcontainers baseline", "epicId": "EP-001", "milestoneId": "M1", "sprintId": "S02", "priority": "P0", "points": 5, "status": "IN_REVIEW", "ownerRole": "Database Agent", "dependsOn": ["WOS-PLT-001", "WOS-DB-001"], "notes": "pom.xml, docker-compose.dev.yml, V1__platform_iam_org.sql (RLS + owner_accounts), FlywayMigrationIT created; mvn test 8/8 passed. Pending live run of FlywayMigrationIT once Docker Desktop starts or CI runs." },
+    { "id": "WOS-PLT-003", "title": "Configure PostgreSQL + Flyway + Testcontainers baseline", "epicId": "EP-001", "milestoneId": "M1", "sprintId": "S02", "priority": "P0", "points": 5, "status": "DONE", "ownerRole": "Database Agent", "dependsOn": ["WOS-PLT-001", "WOS-DB-001"], "completedAt": "2026-12-26", "notes": "Verified GREEN in GitHub Actions CI run 51913997769 (commit 48220e4): Backend (Java 21, Spring Boot, ArchUnit, Flyway IT) passed in 29s; Frontend passed in 13s." },
     { "id": "WOS-PLT-004", "title": "Configure observability (Actuator, Micrometer, structured logs, correlation IDs)", "epicId": "EP-001", "milestoneId": "M1", "sprintId": "S01", "priority": "P0", "points": 3, "status": "DONE", "ownerRole": "DevOps Agent", "dependsOn": ["WOS-PLT-001"], "completedAt": "2026-12-25", "notes": "CorrelationIdFilter (MDC), structured console log pattern, Actuator probes. Tested via ApiConventionsTest." },
     { "id": "WOS-PLT-005", "title": "Configure GitHub Actions CI pipeline (build, tests, ArchUnit, Flyway)", "epicId": "EP-001", "milestoneId": "M1", "sprintId": "S02", "priority": "P0", "points": 5, "status": "DONE", "ownerRole": "DevOps Agent", "dependsOn": ["WOS-PLT-003"], "completedAt": "2026-12-25", "notes": "Added .github/workflows/ci.yml (backend verify + frontend build). Will execute on first GitHub push." },
     { "id": "WOS-PLT-006", "title": "Define environment profiles, secret management & config standards", "epicId": "EP-001", "milestoneId": "M1", "sprintId": "S01", "priority": "P0", "points": 3, "status": "DONE", "ownerRole": "DevOps Agent", "dependsOn": ["WOS-PLT-001"], "completedAt": "2026-12-25", "notes": "Added application-{dev,test,prod}.yml, .env.example, and root .gitignore." },

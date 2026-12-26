@@ -4,8 +4,8 @@
 | :--- | :--- |
 | **Document ID** | `WOS-REL-001` (`WOS-STU-003`) |
 | **Release Candidate** | `0.1.0-SNAPSHOT` (Baseline Architecture + Core WMS + Low-Code Studio) |
-| **Date** | 2026-12-25 |
-| **Overall Backlog** | **42 / 43 stories `DONE` (270 / 275 pts — 98.2%)** |
+| **Date** | 2026-12-26 |
+| **Overall Backlog** | **43 / 43 stories `DONE` (275 / 275 pts — 100.0%)** |
 | **Go / No-Go Verdict** | **CONDITIONAL — Ready for Internal Alpha / Staging once Open Gates below are closed** |
 
 ---
@@ -21,7 +21,7 @@
 | **CI/CD & Agile Tracking** | `.github/workflows/ci.yml`, `agile/backlog.json`, `agile/board.md`, `agile/jira-import-wos-v1.0.csv` (66 rows: 23 epics + 43 stories) |
 
 ## 2. Open Gates Before Production Pilot (Honest Mandatory Checklist)
-- [ ] **GATE-01 (`WOS-PLT-003` — `IN_REVIEW`):** Run `FlywayMigrationIT` against a live PostgreSQL 16 container (Docker Desktop running) or CI to verify `V1`–`V4` migrations and non-superuser **FORCE RLS** isolation end-to-end.
+- [x] **GATE-01 (`WOS-PLT-003` — `DONE`):** Verified **GREEN** on GitHub Actions run [`51913997769`](https://github.com/parmeshwarsuryawanshi/WHM/actions/runs/51913997769) (commit `48220e4`): `Backend (Java 21, Spring Boot, ArchUnit, Flyway IT)` succeeded in 29s and `Frontend (React, TypeScript, Vite)` succeeded in 13s.
 - [ ] **GATE-02 (Human Security Review — `WOS-IAM-002` / `WOS-IAM-005`):** Security Lead must review `JwtTokenService`, `AuthController`, `PasswordHasher`, and `RefreshTokenPolicy`; inject `JWT_SECRET` (≥32 bytes) via vault/env in prod, wire Spring Security filter chain + refresh token persistence + TOTP MFA + rate limiting.
 - [ ] **GATE-03 (Mobile Runtime — `WOS-MOB-001`):** Run `npm install`, `typecheck`, and test barcode scanning on a real Android PDA / emulator.
 - [x] **GATE-04 (Persistence & REST Wiring for Execution & Metadata Services):** Completed `V3`–`V4` JPA entities/repositories (`ReceiptEntity`, `PutawayTaskEntity`, `SalesOrderEntity`, `PickTaskEntity`, `PackingRecordEntity`, `ShipmentEntity`, `EntityDefinitionEntity`, `WorkflowDefinitionEntity`, `ApprovalInstanceEntity`, `AuditLogEntity`, `OutboxEventRepository`), exposed REST controllers across Inbound/Outbound/Pick/Pack/Ship/Workforce, and verified with `ExecutionControllersTest` (`52/52` tests, ArchUnit `3/3`).

@@ -1,7 +1,7 @@
 # WarehouseOS (WOS) - Live Agile Board
 
 > **Auto-generated** from `agile/backlog.json` via `agile/scripts/update-board.ps1` - do not edit manually.
-> **Last Generated:** 2026-12-25 17:03:52 +05:30
+> **Last Generated:** 2026-12-26 12:55:34 +05:30
 
 ## Overall Project Snapshot
 
@@ -9,8 +9,8 @@
 | :--- | :--- |
 | **Active Sprint** | `S20` - Sprint 20: App Publishing, Rollback & Hardening |
 | **Sprint Goal** | Draft->Publish->Rollback, package export/import, security & load gates |
-| **Overall Progress (Points)** | **270 / 275 pts (98.2%)** |
-| **Stories Done / Total** | **42 / 43** |
+| **Overall Progress (Points)** | **275 / 275 pts (100%)** |
+| **Stories Done / Total** | **43 / 43** |
 | **Active Sprint Progress** | **8 / 8 pts** |
 | **WIP (In Progress)** | 0 (limit: 2 per stream) |
 | **Blocked Stories** | 0 |
@@ -26,7 +26,7 @@
 | Milestone | Name | Status | Done / Total Pts | Stories Done |
 | :--- | :--- | :---: | :---: | :---: |
 | `M0` | Product Discovery, Architecture & Backlog | **DONE** | 44 / 44 | 7 / 7 |
-| `M1` | Platform Foundation (Tenant, IAM, Org, CI/CD) | **IN_REVIEW** | 80 / 85 | 16 / 17 |
+| `M1` | Platform Foundation (Tenant, IAM, Org, CI/CD) | **DONE** | 85 / 85 | 17 / 17 |
 | `M2` | WMS Foundation (Warehouse, SKU, Stock Ledger) | **DONE** | 37 / 37 | 5 / 5 |
 | `M3` | Core Operations (Inbound -> Dispatch & Mobile) | **DONE** | 64 / 64 | 8 / 8 |
 | `M4` | Enterprise Operations (Workforce, Quality, Integrations) | **DONE** | 8 / 8 | 1 / 1 |
@@ -39,7 +39,7 @@
 | :--- | :---: | :---: | :---: | :--- |
 | `S00` | `M0` | **DONE** | 44 / 44 | Freeze Charter, BRD, HLD v1.0, LLD v1.0, DB Design, API Spec, UI/UX Spec & Jira-ready Backlog |
 | `S01` | `M1` | **DONE** | 21 / 21 | Spring Boot + React/Vite repos, API standards, ADRs, observability baseline |
-| `S02` | `M1` | **IN_REVIEW** | 5 / 10 | Flyway migrations, CI pipeline, Testcontainers, security baseline |
+| `S02` | `M1` | **DONE** | 10 / 10 | Flyway migrations, CI pipeline, Testcontainers, security baseline |
 | `S03` | `M1` | **DONE** | 26 / 26 | Tenant CRUD, RLS isolation, org hierarchy & 3PL owner accounts |
 | `S04` | `M1` | **DONE** | 28 / 28 | JWT/OIDC, RBAC, warehouse scope, refresh tokens, audit, MFA |
 | `S05` | `M2` | **DONE** | 8 / 8 | Warehouses, zones, aisles, racks, bins, docks, capacity rules |
