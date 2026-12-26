@@ -24,7 +24,7 @@
 - [ ] **GATE-01 (`WOS-PLT-003` — `IN_REVIEW`):** Run `FlywayMigrationIT` against a live PostgreSQL 16 container (Docker Desktop running) or CI to verify `V1`–`V4` migrations and non-superuser **FORCE RLS** isolation end-to-end.
 - [ ] **GATE-02 (Human Security Review — `WOS-IAM-002` / `WOS-IAM-005`):** Security Lead must review `JwtTokenService`, `AuthController`, `PasswordHasher`, and `RefreshTokenPolicy`; inject `JWT_SECRET` (≥32 bytes) via vault/env in prod, wire Spring Security filter chain + refresh token persistence + TOTP MFA + rate limiting.
 - [ ] **GATE-03 (Mobile Runtime — `WOS-MOB-001`):** Run `npm install`, `typecheck`, and test barcode scanning on a real Android PDA / emulator.
-- [ ] **GATE-04 (Persistence Wiring for Execution Services):** Add JPA repositories & REST controllers for `Receipt`, `PutawayTask`, `SalesOrder`, `PickTask`, `PackingRecord`, `Shipment`, `WorkforceTask`, `EntityDefinition`, `WorkflowDefinition` against `V3`–`V4` tables.
+- [x] **GATE-04 (Persistence & REST Wiring for Execution & Metadata Services):** Completed `V3`–`V4` JPA entities/repositories (`ReceiptEntity`, `PutawayTaskEntity`, `SalesOrderEntity`, `PickTaskEntity`, `PackingRecordEntity`, `ShipmentEntity`, `EntityDefinitionEntity`, `WorkflowDefinitionEntity`, `ApprovalInstanceEntity`, `AuditLogEntity`, `OutboxEventRepository`), exposed REST controllers across Inbound/Outbound/Pick/Pack/Ship/Workforce, and verified with `ExecutionControllersTest` (`52/52` tests, ArchUnit `3/3`).
 - [ ] **GATE-05 (Load, Security & DR Drills):** k6 load test (`P95 < 500 ms` reads, `< 1 s` stock txns), OWASP/SAST scan, PITR backup/restore drill (`RPO ≤ 15 min`, `RTO ≤ 4 hr`), and TLS reverse proxy deployment on Linux VPS.
 
 ## 3. Configuration Governance & Rollback Procedure
