@@ -27,9 +27,11 @@
 - **Malformed Base64URL signature handling:** Fixed earlier in commit `36ce570` (`401` instead of `500`).
 
 ## 3. Sign-Off Checklist (Human Security Lead Required)
-- [ ] Remediate `GATE-02-01` (fail-fast `JWT_SECRET` in `prod`)
-- [ ] Remediate `GATE-02-02` (fail-closed Spring Security filter chain + ABAC scope population + `ObjectMapper` 401)
-- [ ] Remediate `GATE-02-03` (`alg`/`iss`/`aud` claim checks)
-- [ ] Remediate `GATE-02-04` (permissions on login + rate limit + refresh rotation + MFA)
-- [ ] Remediate `GATE-02-05` (safe `PasswordHasher` parsing + Argon2id/600k upgrade)
+- [x] Code-remediated **`GATE-02-01`** (fail-fast `JWT_SECRET` in `prod` profile + unit test)
+- [ ] Partial **`GATE-02-02`** (`ObjectMapper` 401 ProblemDetail JSON fixed; **still pending:** fail-closed Spring Security `SecurityFilterChain` + ABAC scope loading)
+- [x] Code-remediated **`GATE-02-03`** (strict `alg == HS256`, `iss`, `aud` validation + unit test)
+- [ ] Open **`GATE-02-04`** (RBAC permissions on login + rate limit + `/api/v1/auth/refresh` + MFA)
+- [x] Code-remediated **`GATE-02-05`** (`600,000` PBKDF2 iterations + `[100k, 1M]` bounds + malformed hash guard + unit test)
 - [ ] Human Security Lead approval recorded in PR / release ticket before production pilot
+
+*(Verified via `mvn -f backend/warehouse-os-api/pom.xml test` → `BUILD SUCCESS`, **57 / 57 tests passed**, ArchUnit **3 / 3 green**.)*

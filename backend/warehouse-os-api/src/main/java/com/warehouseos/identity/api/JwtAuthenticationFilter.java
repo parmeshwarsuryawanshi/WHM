@@ -1,5 +1,6 @@
 package com.warehouseos.identity.api;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.warehouseos.identity.application.JwtTokenService;
 import com.warehouseos.shared.api.CorrelationIdFilter;
 import com.warehouseos.shared.api.WosException;
@@ -11,6 +12,8 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.Set;
 import org.slf4j.MDC;
 import org.springframework.http.MediaType;
@@ -24,6 +27,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private static final String BEARER_PREFIX = "Bearer ";
+    private static final ObjectMapper MAPPER = new ObjectMapper();
 
     private final JwtTokenService jwtTokenService;
 
@@ -57,10 +61,17 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         } catch (WosException ex) {
             response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
             response.setContentType(MediaType.APPLICATION_PROBLEM_JSON_VALUE);
-            String body = """
-                    {"type":"https://docs.warehouseos.dev/errors/UNAUTHORIZED","title":"Unauthorized","status":401,"detail":"%s","code":"UNAUTHORIZED"}
-                    """.formatted(ex.getMessage().replace("\"", "'"));
-            response.getWriter().write(body);
+            Map<String, Object> problem = new LinkedHashMap<>();
+            problem.put("type", "https://docs.warehouseos.dev/errors/UNAUTHORIZED");
+            problem.put("title", "Unauthorized");
+            problem.put("status", 401);
+            problem.put("detail", ex.getMessage());
+            problem.put("code", "UNAUTHORIZED");
+            String correlationId = MDC.get(CorrelationIdFilter.MDC_KEY);
+            if (correlationId != null) {
+                problem.put("correlationId", correlationId);
+            }
+            MAPPER.writeValue(response.getWriter(), problem);
         } finally {
             ExecutionContextHolder.clear();
         }

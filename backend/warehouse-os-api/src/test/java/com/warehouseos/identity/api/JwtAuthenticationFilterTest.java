@@ -1,16 +1,24 @@
 package com.warehouseos.identity.api;
 
 import com.warehouseos.identity.application.JwtTokenService;
+import com.warehouseos.identity.domain.PasswordHasher;
+import com.warehouseos.shared.api.WosException;
 import com.warehouseos.shared.security.ExecutionContextHolder;
+import java.nio.charset.StandardCharsets;
+import java.util.Base64;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicReference;
+import javax.crypto.Mac;
+import javax.crypto.spec.SecretKeySpec;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockFilterChain;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class JwtAuthenticationFilterTest {
@@ -52,5 +60,35 @@ class JwtAuthenticationFilterTest {
 
         assertEquals(401, res.getStatus());
         assertTrue(ExecutionContextHolder.getOptional().isEmpty());
+        assertTrue(res.getContentAsString().contains("\"code\":\"UNAUTHORIZED\""));
+    }
+
+    @Test
+    void prodProfileRejectsDevFallbackSecret() {
+        assertThrows(IllegalStateException.class, () ->
+                new JwtTokenService("dev-only-insecure-secret-change-in-prod-32bytes-min", 900, true));
+    }
+
+    @Test
+    void verifyRejectsWrongIssuerOrAlgorithm() throws Exception {
+        JwtTokenService jwtService = new JwtTokenService(TEST_SECRET, 900);
+        Base64.Encoder enc = Base64.getUrlEncoder().withoutPadding();
+        String header = enc.encodeToString("{\"alg\":\"HS512\",\"typ\":\"JWT\"}".getBytes(StandardCharsets.UTF_8));
+        String payload = enc.encodeToString("{\"iss\":\"other\",\"aud\":\"other\",\"exp\":9999999999}".getBytes(StandardCharsets.UTF_8));
+        String input = header + "." + payload;
+        Mac mac = Mac.getInstance("HmacSHA256");
+        mac.init(new SecretKeySpec(TEST_SECRET.getBytes(StandardCharsets.UTF_8), "HmacSHA256"));
+        String forged = input + "." + enc.encodeToString(mac.doFinal(input.getBytes(StandardCharsets.UTF_8)));
+
+        assertThrows(WosException.class, () -> jwtService.verify(forged));
+    }
+
+    @Test
+    void passwordHasherRejectsMalformedAndOutOfRangeIterations() {
+        PasswordHasher hasher = new PasswordHasher();
+        assertFalse(hasher.verify("pass", "pbkdf2$notanumber$aa$bb"));
+        assertFalse(hasher.verify("pass", "pbkdf2$999999999$AAAA$BBBB"));
+        assertFalse(hasher.verify("pass", "pbkdf2$100$AAAA$BBBB"));
+        assertFalse(hasher.verify("pass", "pbkdf2$600000$%%%invalid%%%$BBBB"));
     }
 }

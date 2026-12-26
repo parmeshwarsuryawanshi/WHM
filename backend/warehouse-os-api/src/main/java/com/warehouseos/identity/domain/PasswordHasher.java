@@ -17,7 +17,9 @@ import org.springframework.stereotype.Component;
 @Component
 public class PasswordHasher {
 
-    private static final int ITERATIONS = 120_000;
+    private static final int ITERATIONS = 600_000;
+    private static final int MIN_ITERATIONS = 100_000;
+    private static final int MAX_ITERATIONS = 1_000_000;
     private static final int KEY_LENGTH = 256;
     private static final int SALT_BYTES = 16;
     private static final SecureRandom RANDOM = new SecureRandom();
@@ -38,9 +40,22 @@ public class PasswordHasher {
         if (parts.length != 4 || !"pbkdf2".equals(parts[0])) {
             return false;
         }
-        int iterations = Integer.parseInt(parts[1]);
-        byte[] salt = Base64.getDecoder().decode(parts[2]);
-        byte[] expected = Base64.getDecoder().decode(parts[3]);
+        int iterations;
+        byte[] salt;
+        byte[] expected;
+        try {
+            iterations = Integer.parseInt(parts[1]);
+            if (iterations < MIN_ITERATIONS || iterations > MAX_ITERATIONS) {
+                return false;
+            }
+            salt = Base64.getDecoder().decode(parts[2]);
+            expected = Base64.getDecoder().decode(parts[3]);
+            if (salt.length == 0 || expected.length == 0) {
+                return false;
+            }
+        } catch (IllegalArgumentException e) {
+            return false;
+        }
         byte[] actual = pbkdf2(rawPassword.toCharArray(), salt, iterations, expected.length * 8);
         return MessageDigest.isEqual(expected, actual);
     }

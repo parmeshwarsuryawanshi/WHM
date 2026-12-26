@@ -14,16 +14,22 @@ import java.util.UUID;
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
 
 /**
- * Compact HS256 JWT issuer and verifier using Java 21 stdlib (WOS-IAM-002).
- * SECURITY NOTE: Flagged for human security review. Production MUST inject JWT_SECRET (>=32 bytes) via env/vault.
+ * Compact HS256 JWT issuer and verifier using Java 21 stdlib (WOS-IAM-002 / GATE-02).
+ * SECURITY NOTE: Flagged for human security review before production deployment.
+ * In prod profile, JWT_SECRET (>=32 bytes) MUST be injected via env/vault and cannot equal the dev default.
  */
 @Service
 public class JwtTokenService {
 
     private static final String ALG = "HmacSHA256";
+    private static final String JWT_ALG = "HS256";
+    private static final String DEV_FALLBACK_SECRET = "dev-only-insecure-secret-change-in-prod-32bytes-min";
+    private static final String ISSUER = "warehouseos-api";
+    private static final String AUDIENCE = "warehouseos-clients";
     private static final Base64.Encoder B64_ENC = Base64.getUrlEncoder().withoutPadding();
     private static final Base64.Decoder B64_DEC = Base64.getUrlDecoder();
     private static final ObjectMapper MAPPER = new ObjectMapper();
@@ -32,13 +38,37 @@ public class JwtTokenService {
     private final long accessTtlSeconds;
 
     public JwtTokenService(
-            @Value("${warehouseos.security.jwt-secret:dev-only-insecure-secret-change-in-prod-32bytes-min}") String secret,
-            @Value("${warehouseos.security.access-ttl-seconds:900}") long accessTtlSeconds) {
+            @Value("${warehouseos.security.jwt-secret:" + DEV_FALLBACK_SECRET + "}") String secret,
+            @Value("${warehouseos.security.access-ttl-seconds:900}") long accessTtlSeconds,
+            Environment environment) {
+        this(secret, accessTtlSeconds, isProdProfile(environment));
+    }
+
+    public JwtTokenService(String secret, long accessTtlSeconds) {
+        this(secret, accessTtlSeconds, false);
+    }
+
+    public JwtTokenService(String secret, long accessTtlSeconds, boolean prodMode) {
         if (secret == null || secret.getBytes(StandardCharsets.UTF_8).length < 32) {
             throw new IllegalArgumentException("JWT secret must be at least 32 bytes.");
         }
+        if (prodMode && DEV_FALLBACK_SECRET.equals(secret)) {
+            throw new IllegalStateException("Production profile requires an explicit JWT_SECRET via env/vault.");
+        }
         this.secret = secret.getBytes(StandardCharsets.UTF_8);
         this.accessTtlSeconds = accessTtlSeconds;
+    }
+
+    private static boolean isProdProfile(Environment environment) {
+        if (environment == null) {
+            return false;
+        }
+        for (String profile : environment.getActiveProfiles()) {
+            if ("prod".equalsIgnoreCase(profile)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public record TokenClaims(UUID userId, UUID tenantId, String email, Set<String> permissions, long exp) {}
@@ -49,6 +79,8 @@ public class JwtTokenService {
             long exp = now + accessTtlSeconds;
             String header = B64_ENC.encodeToString("{\"alg\":\"HS256\",\"typ\":\"JWT\"}".getBytes(StandardCharsets.UTF_8));
             Map<String, Object> payloadMap = Map.of(
+                    "iss", ISSUER,
+                    "aud", AUDIENCE,
                     "sub", userId.toString(),
                     "tid", tenantId.toString(),
                     "email", email,
@@ -84,7 +116,14 @@ public class JwtTokenService {
             throw new WosException(WosErrorCode.UNAUTHORIZED, "Invalid token signature.");
         }
         try {
+            Map<String, Object> headerMap = MAPPER.readValue(B64_DEC.decode(parts[0]), new TypeReference<>() {});
+            if (!JWT_ALG.equals(headerMap.get("alg"))) {
+                throw new WosException(WosErrorCode.UNAUTHORIZED, "Unsupported JWT algorithm.");
+            }
             Map<String, Object> map = MAPPER.readValue(B64_DEC.decode(parts[1]), new TypeReference<>() {});
+            if (!ISSUER.equals(map.get("iss")) || !AUDIENCE.equals(map.get("aud"))) {
+                throw new WosException(WosErrorCode.UNAUTHORIZED, "Invalid token issuer or audience.");
+            }
             long exp = ((Number) map.get("exp")).longValue();
             if (Instant.now().getEpochSecond() >= exp) {
                 throw new WosException(WosErrorCode.UNAUTHORIZED, "Access token expired.");
