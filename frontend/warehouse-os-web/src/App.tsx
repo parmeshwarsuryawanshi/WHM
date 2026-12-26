@@ -7,6 +7,8 @@ import { OutboundPage } from './pages/OutboundPage';
 import { StudioBuilderPage } from './pages/StudioBuilderPage';
 import { WorkflowBuilderPage } from './pages/WorkflowBuilderPage';
 import { BillingPage } from './pages/BillingPage';
+import { AdminTenantsPage } from './pages/AdminTenantsPage';
+import { AdminRolesPage } from './pages/AdminRolesPage';
 
 export function App() {
   return (
@@ -21,24 +23,8 @@ export function App() {
           <Route path="/wms/billing" element={<BillingPage />} />
           <Route path="/studio/apps" element={<StudioBuilderPage />} />
           <Route path="/studio/workflows" element={<WorkflowBuilderPage />} />
-          <Route
-            path="/admin/tenants"
-            element={
-              <ModulePlaceholderPage
-                title="Tenants & 3PL Inventory Owners"
-                detail="Scheduled for Sprint S03 (WOS-TEN-001..004)."
-              />
-            }
-          />
-          <Route
-            path="/admin/roles"
-            element={
-              <ModulePlaceholderPage
-                title="Roles, Permissions & FLS Matrix"
-                detail="Scheduled for Sprint S04 (WOS-IAM-003..004)."
-              />
-            }
-          />
+          <Route path="/admin/tenants" element={<AdminTenantsPage />} />
+          <Route path="/admin/roles" element={<AdminRolesPage />} />
           <Route
             path="/portal"
             element={
