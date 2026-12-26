@@ -3,6 +3,7 @@ import { AppShell } from './components/AppShell';
 import { DashboardPage, LoginPage, ModulePlaceholderPage } from './pages/Pages';
 import { InventoryPage } from './pages/InventoryPage';
 import { ReceivingPage } from './pages/ReceivingPage';
+import { OutboundPage } from './pages/OutboundPage';
 import { StudioBuilderPage } from './pages/StudioBuilderPage';
 import { WorkflowBuilderPage } from './pages/WorkflowBuilderPage';
 import { BillingPage } from './pages/BillingPage';
@@ -16,6 +17,7 @@ export function App() {
           <Route path="/wms/dashboard" element={<DashboardPage />} />
           <Route path="/wms/inventory" element={<InventoryPage />} />
           <Route path="/wms/receiving" element={<ReceivingPage />} />
+          <Route path="/wms/outbound" element={<OutboundPage />} />
           <Route path="/wms/billing" element={<BillingPage />} />
           <Route path="/studio/apps" element={<StudioBuilderPage />} />
           <Route path="/studio/workflows" element={<WorkflowBuilderPage />} />

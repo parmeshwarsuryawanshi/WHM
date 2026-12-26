@@ -14,6 +14,12 @@ test.describe('WarehouseOS Web Workspace Smoke Tests', () => {
     await page.getByRole('button', { name: 'Post Goods Receipt' }).click();
     await expect(page.getByText('GRN-2026-0001')).toBeVisible();
 
+    await page.getByRole('link', { name: 'Outbound Fulfillment' }).click();
+    await expect(page.getByRole('heading', { name: /Outbound Fulfillment/ })).toBeVisible();
+    await page.getByRole('button', { name: 'Confirm Pick' }).click();
+    await page.getByRole('button', { name: 'Pack Carton' }).click();
+    await expect(page.getByText(/LBL-CTN-001/)).toBeVisible();
+
     await page.getByRole('link', { name: 'GST Billing & Challan' }).click();
     await expect(page.getByRole('heading', { name: /GST Billing/ })).toBeVisible();
     await page.getByRole('button', { name: 'Calculate GST Quote' }).click();

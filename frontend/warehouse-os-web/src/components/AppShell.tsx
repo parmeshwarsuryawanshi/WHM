@@ -8,6 +8,7 @@ import {
   PackageCheck,
   Receipt,
   ShieldCheck,
+  Truck,
   Workflow,
 } from 'lucide-react';
 import { useAppStore, type WorkspaceId } from '../store/useAppStore';
@@ -17,6 +18,7 @@ const NAV_BY_WS: Record<WorkspaceId, Array<{ to: string; label: string; icon: ty
     { to: '/wms/dashboard', label: 'Command Center', icon: LayoutDashboard },
     { to: '/wms/inventory', label: 'Inventory Balances', icon: Boxes },
     { to: '/wms/receiving', label: 'Inbound Receiving', icon: PackageCheck },
+    { to: '/wms/outbound', label: 'Outbound Fulfillment', icon: Truck },
     { to: '/wms/billing', label: 'GST Billing & Challan', icon: Receipt },
   ],
   studio: [
