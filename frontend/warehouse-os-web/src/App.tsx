@@ -1,6 +1,8 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AppShell } from './components/AppShell';
-import { DashboardPage, InventoryPlaceholderPage, LoginPage, ModulePlaceholderPage } from './pages/Pages';
+import { DashboardPage, LoginPage, ModulePlaceholderPage } from './pages/Pages';
+import { InventoryPage } from './pages/InventoryPage';
+import { ReceivingPage } from './pages/ReceivingPage';
 import { StudioBuilderPage } from './pages/StudioBuilderPage';
 import { WorkflowBuilderPage } from './pages/WorkflowBuilderPage';
 import { BillingPage } from './pages/BillingPage';
@@ -12,7 +14,8 @@ export function App() {
         <Route path="/login" element={<LoginPage />} />
         <Route element={<AppShell />}>
           <Route path="/wms/dashboard" element={<DashboardPage />} />
-          <Route path="/wms/inventory" element={<InventoryPlaceholderPage />} />
+          <Route path="/wms/inventory" element={<InventoryPage />} />
+          <Route path="/wms/receiving" element={<ReceivingPage />} />
           <Route path="/wms/billing" element={<BillingPage />} />
           <Route path="/studio/apps" element={<StudioBuilderPage />} />
           <Route path="/studio/workflows" element={<WorkflowBuilderPage />} />

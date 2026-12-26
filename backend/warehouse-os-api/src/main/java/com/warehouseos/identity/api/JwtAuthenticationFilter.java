@@ -1,0 +1,68 @@
+package com.warehouseos.identity.api;
+
+import com.warehouseos.identity.application.JwtTokenService;
+import com.warehouseos.shared.api.CorrelationIdFilter;
+import com.warehouseos.shared.api.WosException;
+import com.warehouseos.shared.domain.DomainPrimitives.TenantId;
+import com.warehouseos.shared.security.ExecutionContext;
+import com.warehouseos.shared.security.ExecutionContextHolder;
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import java.io.IOException;
+import java.util.Set;
+import org.slf4j.MDC;
+import org.springframework.http.MediaType;
+import org.springframework.web.filter.OncePerRequestFilter;
+
+/**
+ * Verifies Authorization Bearer JWT tokens and binds tenant context into ExecutionContextHolder (GATE-02).
+ * SECURITY NOTE: Flagged for human security review before production. Never trusts client X-Tenant-Id headers.
+ * Always clears ThreadLocal context in a finally block to prevent cross-request tenant leakage.
+ */
+public class JwtAuthenticationFilter extends OncePerRequestFilter {
+
+    private static final String BEARER_PREFIX = "Bearer ";
+
+    private final JwtTokenService jwtTokenService;
+
+    public JwtAuthenticationFilter(JwtTokenService jwtTokenService) {
+        this.jwtTokenService = jwtTokenService;
+    }
+
+    @Override
+    protected void doFilterInternal(
+            HttpServletRequest request,
+            HttpServletResponse response,
+            FilterChain filterChain) throws ServletException, IOException {
+        String authHeader = request.getHeader("Authorization");
+        try {
+            if (authHeader != null && authHeader.startsWith(BEARER_PREFIX)) {
+                String token = authHeader.substring(BEARER_PREFIX.length()).trim();
+                JwtTokenService.TokenClaims claims = jwtTokenService.verify(token);
+                ExecutionContext ctx = new ExecutionContext(
+                        new TenantId(claims.tenantId()),
+                        claims.userId(),
+                        Set.of(),
+                        Set.of(),
+                        Set.of(),
+                        claims.permissions(),
+                        MDC.get(CorrelationIdFilter.MDC_KEY),
+                        "JWT_BEARER"
+                );
+                ExecutionContextHolder.set(ctx);
+            }
+            filterChain.doFilter(request, response);
+        } catch (WosException ex) {
+            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+            response.setContentType(MediaType.APPLICATION_PROBLEM_JSON_VALUE);
+            String body = """
+                    {"type":"https://docs.warehouseos.dev/errors/UNAUTHORIZED","title":"Unauthorized","status":401,"detail":"%s","code":"UNAUTHORIZED"}
+                    """.formatted(ex.getMessage().replace("\"", "'"));
+            response.getWriter().write(body);
+        } finally {
+            ExecutionContextHolder.clear();
+        }
+    }
+}

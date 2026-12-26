@@ -96,3 +96,51 @@ export function validateStudioEntity(
 ): Promise<Record<string, unknown>> {
   return apiPost('/studio/validate', payload, options);
 }
+
+export interface InventoryBalanceItem {
+  sku: string;
+  location: string;
+  ownerAccount: string;
+  onHand: number;
+  reserved: number;
+  blocked: number;
+  available: number;
+}
+
+export function fetchInventoryBalances(
+  options?: ApiRequestOptions,
+): Promise<InventoryBalanceItem[]> {
+  return apiGet<InventoryBalanceItem[]>('/inventory/balances', options);
+}
+
+export interface CreateReceiptPayload {
+  orgId: string;
+  warehouseId: string;
+  ownerAccountId: string;
+  receiptNumber: string;
+  lines: Array<{
+    skuId: string;
+    dockLocationId: string;
+    qtyExpected: number;
+    qtyReceived: number;
+    qtyDamaged: number;
+  }>;
+}
+
+export interface ReceiptSummaryResponse {
+  id: string;
+  receiptNumber: string;
+  status: string;
+  hasDiscrepancy: boolean;
+}
+
+export function postReceipt(
+  payload: CreateReceiptPayload,
+  idempotencyKey: string,
+  options?: ApiRequestOptions,
+): Promise<ReceiptSummaryResponse> {
+  return apiPost<CreateReceiptPayload, ReceiptSummaryResponse>('/receipts', payload, {
+    ...options,
+    idempotencyKey,
+  });
+}

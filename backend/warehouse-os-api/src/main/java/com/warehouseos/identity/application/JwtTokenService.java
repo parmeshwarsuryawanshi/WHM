@@ -74,7 +74,12 @@ public class JwtTokenService {
             throw new WosException(WosErrorCode.UNAUTHORIZED, "Malformed access token.");
         }
         byte[] expectedSig = hmac(parts[0] + "." + parts[1]);
-        byte[] actualSig = B64_DEC.decode(parts[2]);
+        byte[] actualSig;
+        try {
+            actualSig = B64_DEC.decode(parts[2]);
+        } catch (IllegalArgumentException e) {
+            throw new WosException(WosErrorCode.UNAUTHORIZED, "Malformed token signature.");
+        }
         if (!MessageDigest.isEqual(expectedSig, actualSig)) {
             throw new WosException(WosErrorCode.UNAUTHORIZED, "Invalid token signature.");
         }
