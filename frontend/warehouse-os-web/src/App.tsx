@@ -1,6 +1,6 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AppShell } from './components/AppShell';
-import { DashboardPage, LoginPage, ModulePlaceholderPage } from './pages/Pages';
+import { DashboardPage, LoginPage } from './pages/Pages';
 import { InventoryPage } from './pages/InventoryPage';
 import { ReceivingPage } from './pages/ReceivingPage';
 import { OutboundPage } from './pages/OutboundPage';
@@ -9,6 +9,7 @@ import { WorkflowBuilderPage } from './pages/WorkflowBuilderPage';
 import { BillingPage } from './pages/BillingPage';
 import { AdminTenantsPage } from './pages/AdminTenantsPage';
 import { AdminRolesPage } from './pages/AdminRolesPage';
+import { CustomerPortalPage } from './pages/CustomerPortalPage';
 
 export function App() {
   return (
@@ -25,15 +26,7 @@ export function App() {
           <Route path="/studio/workflows" element={<WorkflowBuilderPage />} />
           <Route path="/admin/tenants" element={<AdminTenantsPage />} />
           <Route path="/admin/roles" element={<AdminRolesPage />} />
-          <Route
-            path="/portal"
-            element={
-              <ModulePlaceholderPage
-                title="3PL Customer Portal"
-                detail="Scoped strictly by owner_account_id."
-              />
-            }
-          />
+          <Route path="/portal" element={<CustomerPortalPage />} />
         </Route>
         <Route path="*" element={<Navigate to="/wms/dashboard" replace />} />
       </Routes>
