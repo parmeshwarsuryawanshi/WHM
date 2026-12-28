@@ -63,3 +63,35 @@ code {
 .tabular {
   font-variant-numeric: tabular-nums;
 }
+
+[data-theme='dark'] {
+  --wos-bg: #0b1120;
+  --wos-surface: #111827;
+  --wos-surface-muted: #1e293b;
+  --wos-border: #1e293b;
+  --wos-border-strong: #334155;
+  --wos-text: #f1f5f9;
+  --wos-text-secondary: #cbd5e1;
+  --wos-text-muted: #94a3b8;
+  --wos-primary-soft: rgba(37, 99, 235, 0.16);
+  --wos-green: #4ade80;
+  --wos-green-bg: rgba(21, 128, 61, 0.25);
+  --wos-amber: #fbbf24;
+  --wos-amber-bg: rgba(180, 83, 9, 0.25);
+  --wos-red: #f87171;
+  --wos-red-bg: rgba(185, 28, 28, 0.25);
+  --wos-blue: #60a5fa;
+  --wos-blue-bg: rgba(29, 78, 216, 0.25);
+}
+
+@media print {
+  .wos-sidebar,
+  .wos-topbar,
+  .wos-btn-primary,
+  .wos-btn-secondary {
+    display: none !important;
+  }
+  .wos-content {
+    padding: 0;
+  }
+}

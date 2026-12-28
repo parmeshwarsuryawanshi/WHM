@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import {
   Boxes,
@@ -5,9 +6,12 @@ import {
   ClipboardList,
   Layers,
   LayoutDashboard,
+  Moon,
   PackageCheck,
+  QrCode,
   Receipt,
   ShieldCheck,
+  Sun,
   Truck,
   Workflow,
 } from 'lucide-react';
@@ -20,6 +24,7 @@ const NAV_BY_WS: Record<WorkspaceId, Array<{ to: string; label: string; icon: ty
     { to: '/wms/receiving', label: 'Inbound Receiving', icon: PackageCheck },
     { to: '/wms/outbound', label: 'Outbound Fulfillment', icon: Truck },
     { to: '/wms/billing', label: 'GST Billing & Challan', icon: Receipt },
+    { to: '/wms/tools', label: 'Labels & CSV Tools', icon: QrCode },
   ],
   studio: [
     { to: '/studio/apps', label: 'Apps & Entities', icon: Layers },
@@ -44,6 +49,11 @@ const WORKSPACES: Array<{ id: WorkspaceId; label: string; defaultPath: string }>
 export function AppShell() {
   const { activeWorkspace, activeOwnerAccount, setWorkspace, setOwnerAccount } = useAppStore();
   const navigate = useNavigate();
+  const [dark, setDark] = useState(false);
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+  }, [dark]);
 
   const handleSwitch = (ws: WorkspaceId, defaultPath: string) => {
     setWorkspace(ws);
@@ -97,9 +107,20 @@ export function AppShell() {
               </select>
             </span>
           </div>
-          <NavLink to="/login" className="wos-topbar-link">
-            Sign Out
-          </NavLink>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <button
+              type="button"
+              className="wos-btn-secondary"
+              aria-label="Toggle dark mode"
+              onClick={() => setDark((d) => !d)}
+              style={{ height: 34, padding: '0 10px' }}
+            >
+              {dark ? <Sun size={15} /> : <Moon size={15} />}
+            </button>
+            <NavLink to="/login" className="wos-topbar-link">
+              Sign Out
+            </NavLink>
+          </div>
         </header>
 
         <main className="wos-content">

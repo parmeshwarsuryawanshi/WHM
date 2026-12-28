@@ -3,6 +3,7 @@ package com.warehouseos.identity.api;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.warehouseos.identity.application.JwtTokenService;
 import com.warehouseos.shared.api.CorrelationIdFilter;
+import com.warehouseos.shared.api.WosErrorCode;
 import com.warehouseos.shared.api.WosException;
 import com.warehouseos.shared.domain.DomainPrimitives.TenantId;
 import com.warehouseos.shared.security.ExecutionContext;
@@ -20,7 +21,7 @@ import org.springframework.http.MediaType;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 /**
- * Verifies Authorization Bearer JWT tokens and binds tenant context into ExecutionContextHolder (GATE-02).
+ * Verifies Authorization Bearer JWT tokens and enforces fail-closed auth on protected /api/v1/* routes (GATE-02).
  * SECURITY NOTE: Flagged for human security review before production. Never trusts client X-Tenant-Id headers.
  * Always clears ThreadLocal context in a finally block to prevent cross-request tenant leakage.
  */
@@ -28,11 +29,22 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private static final String BEARER_PREFIX = "Bearer ";
     private static final ObjectMapper MAPPER = new ObjectMapper();
+    private static final Set<String> PUBLIC_PATHS = Set.of(
+            "/api/v1/auth/login",
+            "/api/v1/auth/refresh",
+            "/api/v1/system/info"
+    );
 
     private final JwtTokenService jwtTokenService;
+    private final boolean requireAuth;
 
     public JwtAuthenticationFilter(JwtTokenService jwtTokenService) {
+        this(jwtTokenService, true);
+    }
+
+    public JwtAuthenticationFilter(JwtTokenService jwtTokenService, boolean requireAuth) {
         this.jwtTokenService = jwtTokenService;
+        this.requireAuth = requireAuth;
     }
 
     @Override
@@ -40,6 +52,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             HttpServletRequest request,
             HttpServletResponse response,
             FilterChain filterChain) throws ServletException, IOException {
+        String path = request.getRequestURI();
         String authHeader = request.getHeader("Authorization");
         try {
             if (authHeader != null && authHeader.startsWith(BEARER_PREFIX)) {
@@ -56,6 +69,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                         "JWT_BEARER"
                 );
                 ExecutionContextHolder.set(ctx);
+            } else if (requireAuth && !isPublicPath(path)) {
+                throw new WosException(WosErrorCode.UNAUTHORIZED, "Missing Authorization Bearer token.");
             }
             filterChain.doFilter(request, response);
         } catch (WosException ex) {
@@ -75,5 +90,9 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         } finally {
             ExecutionContextHolder.clear();
         }
+    }
+
+    private boolean isPublicPath(String path) {
+        return path != null && PUBLIC_PATHS.contains(path);
     }
 }

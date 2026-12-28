@@ -1,6 +1,7 @@
 package com.warehouseos.identity.api;
 
 import com.warehouseos.identity.application.JwtTokenService;
+import com.warehouseos.identity.application.LoginRateLimiter;
 import com.warehouseos.identity.domain.PasswordHasher;
 import com.warehouseos.shared.api.WosException;
 import com.warehouseos.shared.security.ExecutionContextHolder;
@@ -90,5 +91,30 @@ class JwtAuthenticationFilterTest {
         assertFalse(hasher.verify("pass", "pbkdf2$999999999$AAAA$BBBB"));
         assertFalse(hasher.verify("pass", "pbkdf2$100$AAAA$BBBB"));
         assertFalse(hasher.verify("pass", "pbkdf2$600000$%%%invalid%%%$BBBB"));
+    }
+
+    @Test
+    void protectedPathWithoutTokenReturns401AndPublicPathPasses() throws Exception {
+        JwtTokenService jwtService = new JwtTokenService(TEST_SECRET, 900);
+        JwtAuthenticationFilter filter = new JwtAuthenticationFilter(jwtService, true);
+
+        MockHttpServletResponse blocked = new MockHttpServletResponse();
+        filter.doFilter(new MockHttpServletRequest("GET", "/api/v1/inventory/balances"), blocked, new MockFilterChain());
+        assertEquals(401, blocked.getStatus());
+
+        MockHttpServletResponse allowed = new MockHttpServletResponse();
+        filter.doFilter(new MockHttpServletRequest("POST", "/api/v1/auth/login"), allowed, new MockFilterChain());
+        assertEquals(200, allowed.getStatus());
+    }
+
+    @Test
+    void loginRateLimiterBlocksSixthAttemptWith429() {
+        LoginRateLimiter limiter = new LoginRateLimiter();
+        for (int i = 0; i < 5; i++) {
+            limiter.checkAllowed("tenant:user@example.com");
+        }
+        assertThrows(WosException.class, () -> limiter.checkAllowed("tenant:user@example.com"));
+        limiter.reset("tenant:user@example.com");
+        limiter.checkAllowed("tenant:user@example.com");
     }
 }

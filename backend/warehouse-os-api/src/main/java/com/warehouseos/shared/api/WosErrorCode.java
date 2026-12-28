@@ -9,6 +9,7 @@ public enum WosErrorCode {
     VALIDATION_FAILED("WOS-GEN-422", HttpStatus.UNPROCESSABLE_ENTITY, "Validation Failed"),
     UNAUTHORIZED("WOS-AUTH-401", HttpStatus.UNAUTHORIZED, "Unauthorized"),
     FORBIDDEN("WOS-AUTH-403", HttpStatus.FORBIDDEN, "Forbidden"),
+    TOO_MANY_REQUESTS("WOS-AUTH-429", HttpStatus.TOO_MANY_REQUESTS, "Too Many Requests"),
     TENANT_FORBIDDEN("WOS-TEN-403", HttpStatus.FORBIDDEN, "Tenant Access Denied"),
     NOT_FOUND("WOS-GEN-404", HttpStatus.NOT_FOUND, "Resource Not Found"),
     IDEMPOTENCY_CONFLICT("WOS-IDEM-409", HttpStatus.CONFLICT, "Idempotency Conflict"),
