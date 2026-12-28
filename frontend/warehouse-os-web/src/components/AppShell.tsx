@@ -4,6 +4,8 @@ import {
   Boxes,
   Building2,
   ClipboardList,
+  Database,
+  FileCode2,
   Layers,
   LayoutDashboard,
   Moon,
@@ -25,10 +27,12 @@ const NAV_BY_WS: Record<WorkspaceId, Array<{ to: string; label: string; icon: ty
     { to: '/wms/outbound', label: 'Outbound Fulfillment', icon: Truck },
     { to: '/wms/billing', label: 'GST Billing & Challan', icon: Receipt },
     { to: '/wms/tools', label: 'Labels & CSV Tools', icon: QrCode },
+    { to: '/wms/tally', label: 'Tally XML Sync', icon: FileCode2 },
   ],
   studio: [
     { to: '/studio/apps', label: 'Apps & Entities', icon: Layers },
     { to: '/studio/workflows', label: 'Workflows & Rules', icon: Workflow },
+    { to: '/studio/records', label: 'Custom Records', icon: Database },
   ],
   admin: [
     { to: '/admin/tenants', label: 'Tenants & 3PL Owners', icon: Building2 },
