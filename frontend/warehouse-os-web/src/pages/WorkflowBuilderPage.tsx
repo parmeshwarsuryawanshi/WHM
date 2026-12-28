@@ -73,39 +73,39 @@ export function WorkflowBuilderPage() {
         </div>
       </div>
 
-      <div className="wos-card" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 12 }}>
-        <label style={{ fontSize: 12, fontWeight: 600 }}>
+      <div className="wos-card wos-grid-auto">
+        <label className="wos-field">
           Workflow API Name
           <input className="wos-input" disabled={!editable} value={name} onChange={(e) => setName(e.target.value)} />
         </label>
-        <label style={{ fontSize: 12, fontWeight: 600 }}>
+        <label className="wos-field">
           Trigger Event
-          <select className="wos-input" disabled={!editable} value={triggerEvent} onChange={(e) => setTriggerEvent(e.target.value)}>
+          <select className="wos-select" disabled={!editable} value={triggerEvent} onChange={(e) => setTriggerEvent(e.target.value)}>
             <option value="inventory.adjustment.submitted">inventory.adjustment.submitted</option>
             <option value="inbound.receipt.discrepancy">inbound.receipt.discrepancy</option>
             <option value="outbound.order.shortfall">outbound.order.shortfall</option>
           </select>
         </label>
-        <label style={{ fontSize: 12, fontWeight: 600 }}>
+        <label className="wos-field">
           Approval Threshold (Qty)
-          <input className="wos-input" type="number" disabled={!editable} value={thresholdQty} onChange={(e) => setThresholdQty(e.target.value)} />
+          <input className="wos-input tabular" type="number" disabled={!editable} value={thresholdQty} onChange={(e) => setThresholdQty(e.target.value)} />
         </label>
-        <label style={{ fontSize: 12, fontWeight: 600 }}>
+        <label className="wos-field">
           Approver Role
           <input className="wos-input" disabled={!editable} value={approverRole} onChange={(e) => setApproverRole(e.target.value)} />
         </label>
       </div>
 
-      <div className="wos-card" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+      <div className="wos-card wos-form-stack">
         <div className="wos-kpi-label">Visual Execution Flow</div>
-        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10 }}>
+        <div className="wos-flow-row">
           {steps.map((s, idx) => (
             <div key={s.id} style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-              <div style={{ border: '1px solid #cbd5e1', borderRadius: 10, padding: '10px 14px', background: '#f8fafc', minWidth: 165 }}>
-                <div style={{ fontSize: 10, fontWeight: 700, color: '#1d4ed8', textTransform: 'uppercase' }}>{s.kind}</div>
-                <div style={{ fontSize: 13, fontWeight: 600, marginTop: 2 }}>{s.label}</div>
+              <div className="wos-flow-node">
+                <div className="wos-flow-node-kind">{s.kind}</div>
+                <div className="wos-flow-node-label">{s.label}</div>
               </div>
-              {idx < steps.length - 1 && <span style={{ color: '#64748b', fontWeight: 700 }}>→</span>}
+              {idx < steps.length - 1 && <span className="wos-flow-arrow">→</span>}
             </div>
           ))}
         </div>

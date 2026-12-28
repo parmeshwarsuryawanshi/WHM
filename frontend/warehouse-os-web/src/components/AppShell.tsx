@@ -90,7 +90,6 @@ export function AppShell() {
                 aria-label="3PL Inventory Owner Scope"
                 value={activeOwnerAccount}
                 onChange={(e) => setOwnerAccount(e.target.value)}
-                style={{ border: 0, background: 'transparent', fontWeight: 600, fontSize: 12 }}
               >
                 <option>All Authorized Owners</option>
                 <option>Internal Owner</option>
@@ -98,7 +97,7 @@ export function AppShell() {
               </select>
             </span>
           </div>
-          <NavLink to="/login" style={{ fontSize: 13, color: '#475569', textDecoration: 'none' }}>
+          <NavLink to="/login" className="wos-topbar-link">
             Sign Out
           </NavLink>
         </header>

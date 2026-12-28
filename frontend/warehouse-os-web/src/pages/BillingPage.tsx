@@ -54,18 +54,27 @@ export function BillingPage() {
   };
 
   return (
-    <div>
-      <h1 style={{ fontSize: 22, marginBottom: 6 }}>GST Billing &amp; Delivery Challan</h1>
-      <p style={{ color: '#64748b', marginTop: 0, marginBottom: 20 }}>
-        Bizonet-parity intra-state (CGST/SGST) and inter-state (IGST) quote calculator backed by{' '}
-        <code>/api/v1/billing/gst-quote</code>.
-      </p>
+    <>
+      <div className="wos-page-header">
+        <div>
+          <h1 className="wos-page-title">GST Billing &amp; Delivery Challan</h1>
+          <p className="wos-page-sub">
+            Intra-state (CGST/SGST) and inter-state (IGST) calculator backed by{' '}
+            <code>/api/v1/billing/gst-quote</code>.
+          </p>
+        </div>
+        <span className={`wos-badge ${source === 'api' ? 'green' : 'amber'}`}>
+          {source === 'api' ? 'Live API' : 'Local Preview'}
+        </span>
+      </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20, maxWidth: 920 }}>
-        <form className="wos-card" onSubmit={handleCalculate} style={{ display: 'grid', gap: 12 }}>
-          <label style={{ display: 'grid', gap: 4, fontSize: 13 }}>
-            <span>Taxable Value (INR)</span>
+      <div className="wos-grid-2">
+        <form className="wos-card wos-form-stack" onSubmit={handleCalculate}>
+          <div className="wos-card-title">Invoice Parameters</div>
+          <label className="wos-field">
+            Taxable Value (INR)
             <input
+              className="wos-input tabular"
               type="number"
               min="0"
               step="0.01"
@@ -73,9 +82,13 @@ export function BillingPage() {
               onChange={(e) => setTaxableValue(e.target.value)}
             />
           </label>
-          <label style={{ display: 'grid', gap: 4, fontSize: 13 }}>
-            <span>GST Rate (%)</span>
-            <select value={gstRatePercent} onChange={(e) => setGstRatePercent(e.target.value)}>
+          <label className="wos-field">
+            GST Rate (%)
+            <select
+              className="wos-select"
+              value={gstRatePercent}
+              onChange={(e) => setGstRatePercent(e.target.value)}
+            >
               <option value="0">0%</option>
               <option value="5">5%</option>
               <option value="12">12%</option>
@@ -83,51 +96,62 @@ export function BillingPage() {
               <option value="28">28%</option>
             </select>
           </label>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
-            <label style={{ display: 'grid', gap: 4, fontSize: 13 }}>
-              <span>Supplier State Code</span>
-              <input value={supplierState} onChange={(e) => setSupplierState(e.target.value)} />
+          <div className="wos-grid-2">
+            <label className="wos-field">
+              Supplier State Code
+              <input
+                className="wos-input"
+                value={supplierState}
+                onChange={(e) => setSupplierState(e.target.value)}
+              />
             </label>
-            <label style={{ display: 'grid', gap: 4, fontSize: 13 }}>
-              <span>Recipient State Code</span>
-              <input value={recipientState} onChange={(e) => setRecipientState(e.target.value)} />
+            <label className="wos-field">
+              Recipient State Code
+              <input
+                className="wos-input"
+                value={recipientState}
+                onChange={(e) => setRecipientState(e.target.value)}
+              />
             </label>
           </div>
-          <button type="submit" disabled={loading}>
-            {loading ? 'Calculating...' : 'Calculate GST Quote'}
-          </button>
+          <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+            <button type="submit" className="wos-btn-primary" disabled={loading}>
+              {loading ? 'Calculating…' : 'Calculate GST Quote'}
+            </button>
+          </div>
         </form>
 
-        <div className="wos-card" style={{ display: 'grid', gap: 8, alignContent: 'start' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <strong>Tax Breakdown</strong>
-            <span style={{ fontSize: 11, color: '#64748b' }}>
-              Source: {source === 'api' ? 'Live API' : 'Local Preview (API offline)'}
+        <div className="wos-card wos-form-stack">
+          <div className="wos-card-title">
+            <span>Tax Breakdown</span>
+            <span className="wos-badge blue">
+              {supplierState.trim() === recipientState.trim() ? 'Intra-State' : 'Inter-State'}
             </span>
           </div>
-          <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-            <span>Taxable Value</span>
-            <span>₹{quote.taxableValue.toFixed(2)}</span>
-          </div>
-          <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-            <span>CGST</span>
-            <span>₹{quote.cgstAmount.toFixed(2)}</span>
-          </div>
-          <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-            <span>SGST</span>
-            <span>₹{quote.sgstAmount.toFixed(2)}</span>
-          </div>
-          <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-            <span>IGST</span>
-            <span>₹{quote.igstAmount.toFixed(2)}</span>
-          </div>
-          <hr style={{ width: '100%', border: 0, borderTop: '1px solid #e2e8f0' }} />
-          <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 700, fontSize: 16 }}>
-            <span>Grand Total</span>
-            <span>₹{quote.grandTotal.toFixed(2)}</span>
+          <div className="wos-kv-list tabular">
+            <div className="wos-kv-row">
+              <span>Taxable Value</span>
+              <strong>₹{quote.taxableValue.toFixed(2)}</strong>
+            </div>
+            <div className="wos-kv-row">
+              <span>CGST</span>
+              <span>₹{quote.cgstAmount.toFixed(2)}</span>
+            </div>
+            <div className="wos-kv-row">
+              <span>SGST</span>
+              <span>₹{quote.sgstAmount.toFixed(2)}</span>
+            </div>
+            <div className="wos-kv-row">
+              <span>IGST</span>
+              <span>₹{quote.igstAmount.toFixed(2)}</span>
+            </div>
+            <div className="wos-kv-row wos-kv-total">
+              <span>Grand Total</span>
+              <span>₹{quote.grandTotal.toFixed(2)}</span>
+            </div>
           </div>
         </div>
       </div>
-    </div>
+    </>
   );
 }

@@ -22,37 +22,58 @@ export function CustomerPortalPage() {
   );
 
   return (
-    <div>
-      <h1 style={{ fontSize: 22, marginBottom: 6 }}>3PL Customer Portal</h1>
-      <p style={{ color: '#64748b', marginTop: 0, marginBottom: 16 }}>
-        Read-only visibility strictly isolated by <code>owner_account_id</code> (Current Scope:{' '}
-        <strong>{activeOwnerAccount}</strong>).
-      </p>
-
-      <div className="wos-card" style={{ overflowX: 'auto' }}>
-        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
-          <thead>
-            <tr style={{ textAlign: 'left', borderBottom: '1px solid #e2e8f0' }}>
-              <th style={{ padding: 8 }}>Order #</th>
-              <th style={{ padding: 8 }}>Items</th>
-              <th style={{ padding: 8 }}>Owner Account</th>
-              <th style={{ padding: 8 }}>Status</th>
-              <th style={{ padding: 8 }}>Tracking</th>
-            </tr>
-          </thead>
-          <tbody>
-            {visibleOrders.map((order) => (
-              <tr key={order.orderNumber} style={{ borderBottom: '1px solid #f1f5f9' }}>
-                <td style={{ padding: 8, fontWeight: 600 }}>{order.orderNumber}</td>
-                <td style={{ padding: 8 }}>{order.skuSummary}</td>
-                <td style={{ padding: 8 }}>{order.ownerAccount}</td>
-                <td style={{ padding: 8, fontWeight: 600, color: '#0f766e' }}>{order.status}</td>
-                <td style={{ padding: 8 }}>{order.trackingNumber}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+    <>
+      <div className="wos-page-header">
+        <div>
+          <h1 className="wos-page-title">3PL Customer Portal</h1>
+          <p className="wos-page-sub">
+            Read-only visibility strictly isolated by <code>owner_account_id</code>.
+          </p>
+        </div>
+        <span className="wos-badge blue">Scope: {activeOwnerAccount}</span>
       </div>
-    </div>
+
+      <div className="wos-card wos-card-flush">
+        <div className="wos-table-wrap">
+          <table className="wos-table">
+            <thead>
+              <tr>
+                <th>Order #</th>
+                <th>Items</th>
+                <th>Owner Account</th>
+                <th>Status</th>
+                <th>Tracking</th>
+              </tr>
+            </thead>
+            <tbody>
+              {visibleOrders.map((order) => (
+                <tr key={order.orderNumber}>
+                  <td style={{ fontWeight: 600 }}>{order.orderNumber}</td>
+                  <td>{order.skuSummary}</td>
+                  <td>{order.ownerAccount}</td>
+                  <td>
+                    <span
+                      className={`wos-badge ${
+                        order.status === 'DELIVERED' || order.status === 'DISPATCHED' ? 'green' : 'blue'
+                      }`}
+                    >
+                      {order.status}
+                    </span>
+                  </td>
+                  <td><code>{order.trackingNumber}</code></td>
+                </tr>
+              ))}
+              {visibleOrders.length === 0 && (
+                <tr>
+                  <td colSpan={5} className="wos-table-empty">
+                    No orders found for the selected owner account.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </>
   );
 }

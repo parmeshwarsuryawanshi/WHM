@@ -38,35 +38,62 @@ export function AdminRolesPage() {
   const [roles] = useState<RoleRow[]>(DEFAULT_ROLES);
 
   return (
-    <div>
-      <h1 style={{ fontSize: 22, marginBottom: 6 }}>Roles, Permissions &amp; FLS Matrix</h1>
-      <p style={{ color: '#64748b', marginTop: 0, marginBottom: 16 }}>
-        RBAC + Org/Warehouse/Owner ABAC + Field-Level Security (FLS) aligned with{' '}
-        <code>FieldLevelPolicy</code> and <code>TenantScopeGuard</code>.
-      </p>
-
-      <div className="wos-card" style={{ overflowX: 'auto' }}>
-        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
-          <thead>
-            <tr style={{ textAlign: 'left', borderBottom: '1px solid #e2e8f0' }}>
-              <th style={{ padding: 8 }}>Role</th>
-              <th style={{ padding: 8 }}>Data Scope (ABAC)</th>
-              <th style={{ padding: 8 }}>Granted Permissions</th>
-              <th style={{ padding: 8 }}>Unit Cost (FLS)</th>
-            </tr>
-          </thead>
-          <tbody>
-            {roles.map((r) => (
-              <tr key={r.role} style={{ borderBottom: '1px solid #f1f5f9' }}>
-                <td style={{ padding: 8, fontWeight: 600 }}>{r.role}</td>
-                <td style={{ padding: 8 }}>{r.scope}</td>
-                <td style={{ padding: 8 }}>{r.permissions.join(', ')}</td>
-                <td style={{ padding: 8, fontWeight: 600 }}>{r.costFieldAccess}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+    <>
+      <div className="wos-page-header">
+        <div>
+          <h1 className="wos-page-title">Roles, Permissions &amp; FLS Matrix</h1>
+          <p className="wos-page-sub">
+            RBAC + Org/Warehouse/Owner ABAC + Field-Level Security (FLS) aligned with{' '}
+            <code>FieldLevelPolicy</code> and <code>TenantScopeGuard</code>.
+          </p>
+        </div>
+        <span className="wos-badge blue">{roles.length} Roles</span>
       </div>
-    </div>
+
+      <div className="wos-card wos-card-flush">
+        <div className="wos-table-wrap">
+          <table className="wos-table">
+            <thead>
+              <tr>
+                <th>Role</th>
+                <th>Data Scope (ABAC)</th>
+                <th>Granted Permissions</th>
+                <th>Unit Cost (FLS)</th>
+              </tr>
+            </thead>
+            <tbody>
+              {roles.map((r) => (
+                <tr key={r.role}>
+                  <td style={{ fontWeight: 600 }}><code>{r.role}</code></td>
+                  <td>{r.scope}</td>
+                  <td>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
+                      {r.permissions.map((p) => (
+                        <span key={p} className="wos-badge blue" style={{ textTransform: 'none' }}>
+                          {p}
+                        </span>
+                      ))}
+                    </div>
+                  </td>
+                  <td>
+                    <span
+                      className={`wos-badge ${
+                        r.costFieldAccess === 'VISIBLE'
+                          ? 'green'
+                          : r.costFieldAccess === 'MASKED'
+                            ? 'amber'
+                            : 'red'
+                      }`}
+                    >
+                      {r.costFieldAccess}
+                    </span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </>
   );
 }

@@ -41,65 +41,73 @@ export function InventoryPage() {
   });
 
   return (
-    <div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
-        <h1 style={{ fontSize: 22, marginBottom: 6 }}>Inventory Balances</h1>
-        <span style={{ fontSize: 12, color: '#64748b' }}>
-          Source: {source === 'api' ? 'Live API' : 'Local Sample (API offline)'}
+    <>
+      <div className="wos-page-header">
+        <div>
+          <h1 className="wos-page-title">Inventory Balances</h1>
+          <p className="wos-page-sub">
+            <code>Available = OnHand - Reserved - Blocked</code> · Scoped by 3PL{' '}
+            <code>owner_account_id</code>.
+          </p>
+        </div>
+        <span className={`wos-badge ${source === 'api' ? 'green' : 'amber'}`}>
+          {source === 'api' ? 'Live API' : 'Sample Preview'}
         </span>
       </div>
-      <p style={{ color: '#64748b', marginTop: 0, marginBottom: 16 }}>
-        Formula: <code>Available = OnHand - Reserved - Blocked</code> · Scoped by 3PL{' '}
-        <code>owner_account_id</code>.
-      </p>
 
-      <div style={{ marginBottom: 14 }}>
+      <div className="wos-toolbar">
         <input
+          className="wos-input wos-search-input"
           type="search"
-          placeholder="Search SKU or bin location..."
+          placeholder="Search SKU or bin location…"
+          aria-label="Search SKU or bin location"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          style={{ width: 300, padding: '8px 10px' }}
         />
+        <span className="wos-page-sub" style={{ margin: 0 }}>
+          Showing <strong>{filtered.length}</strong> of {rows.length} balance rows
+        </span>
       </div>
 
-      <div className="wos-card" style={{ overflowX: 'auto' }}>
-        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
-          <thead>
-            <tr style={{ textAlign: 'left', borderBottom: '1px solid #e2e8f0' }}>
-              <th style={{ padding: 8 }}>SKU</th>
-              <th style={{ padding: 8 }}>Location</th>
-              <th style={{ padding: 8 }}>Owner Account</th>
-              <th style={{ padding: 8, textAlign: 'right' }}>On Hand</th>
-              <th style={{ padding: 8, textAlign: 'right' }}>Reserved</th>
-              <th style={{ padding: 8, textAlign: 'right' }}>Blocked</th>
-              <th style={{ padding: 8, textAlign: 'right' }}>Available</th>
-            </tr>
-          </thead>
-          <tbody>
-            {filtered.map((row) => (
-              <tr key={`${row.sku}-${row.location}-${row.ownerAccount}`} style={{ borderBottom: '1px solid #f1f5f9' }}>
-                <td style={{ padding: 8, fontWeight: 600 }}>{row.sku}</td>
-                <td style={{ padding: 8 }}>{row.location}</td>
-                <td style={{ padding: 8 }}>{row.ownerAccount}</td>
-                <td style={{ padding: 8, textAlign: 'right' }}>{row.onHand.toFixed(2)}</td>
-                <td style={{ padding: 8, textAlign: 'right' }}>{row.reserved.toFixed(2)}</td>
-                <td style={{ padding: 8, textAlign: 'right' }}>{row.blocked.toFixed(2)}</td>
-                <td style={{ padding: 8, textAlign: 'right', fontWeight: 700, color: '#0f766e' }}>
-                  {row.available.toFixed(2)}
-                </td>
-              </tr>
-            ))}
-            {filtered.length === 0 && (
+      <div className="wos-card wos-card-flush">
+        <div className="wos-table-wrap">
+          <table className="wos-table">
+            <thead>
               <tr>
-                <td colSpan={7} style={{ padding: 16, textAlign: 'center', color: '#64748b' }}>
-                  No stock balances match the current filter and owner scope.
-                </td>
+                <th>SKU</th>
+                <th>Location</th>
+                <th>Owner Account</th>
+                <th className="num">On Hand</th>
+                <th className="num">Reserved</th>
+                <th className="num">Blocked</th>
+                <th className="num">Available</th>
               </tr>
-            )}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {filtered.map((row) => (
+                <tr key={`${row.sku}-${row.location}-${row.ownerAccount}`}>
+                  <td style={{ fontWeight: 600 }}>{row.sku}</td>
+                  <td><code>{row.location}</code></td>
+                  <td>{row.ownerAccount}</td>
+                  <td className="num">{row.onHand.toFixed(2)}</td>
+                  <td className="num">{row.reserved.toFixed(2)}</td>
+                  <td className="num">{row.blocked.toFixed(2)}</td>
+                  <td className="num" style={{ fontWeight: 700, color: 'var(--wos-green)' }}>
+                    {row.available.toFixed(2)}
+                  </td>
+                </tr>
+              ))}
+              {filtered.length === 0 && (
+                <tr>
+                  <td colSpan={7} className="wos-table-empty">
+                    No stock balances match the current search and owner scope.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
       </div>
-    </div>
+    </>
   );
 }

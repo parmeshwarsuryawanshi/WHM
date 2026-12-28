@@ -39,57 +39,87 @@ export function AdminTenantsPage() {
   };
 
   return (
-    <div>
-      <h1 style={{ fontSize: 22, marginBottom: 6 }}>Tenants &amp; 3PL Inventory Owners</h1>
-      <p style={{ color: '#64748b', marginTop: 0, marginBottom: 16 }}>
-        Multi-tenant isolation enforced via PostgreSQL RLS (<code>tenant_id</code>) and 3PL stock
-        segregation via <code>owner_account_id</code>.
-      </p>
+    <>
+      <div className="wos-page-header">
+        <div>
+          <h1 className="wos-page-title">Tenants &amp; 3PL Inventory Owners</h1>
+          <p className="wos-page-sub">
+            Multi-tenant isolation via PostgreSQL RLS (<code>tenant_id</code>) and 3PL stock
+            segregation via <code>owner_account_id</code>.
+          </p>
+        </div>
+        <span className="wos-badge blue">{owners.length} Owners</span>
+      </div>
 
-      <form className="wos-card" onSubmit={handleAdd} style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginBottom: 16 }}>
-        <input
-          placeholder="Owner Code (e.g. 3PL-PHARMA)"
-          value={ownerCode}
-          onChange={(e) => setOwnerCode(e.target.value)}
-          required
-        />
-        <input
-          placeholder="Account Name"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          required
-        />
-        <select value={type} onChange={(e) => setType(e.target.value as 'INTERNAL' | 'THREE_PL_CLIENT')}>
-          <option value="THREE_PL_CLIENT">3PL Client</option>
-          <option value="INTERNAL">Internal Owner</option>
-        </select>
-        <button type="submit">Add Owner Account</button>
+      <form className="wos-card wos-form-row" onSubmit={handleAdd}>
+        <label className="wos-field" style={{ flex: '1 1 180px' }}>
+          Owner Code
+          <input
+            className="wos-input"
+            placeholder="e.g. 3PL-PHARMA"
+            value={ownerCode}
+            onChange={(e) => setOwnerCode(e.target.value)}
+            required
+          />
+        </label>
+        <label className="wos-field" style={{ flex: '2 1 220px' }}>
+          Account Name
+          <input
+            className="wos-input"
+            placeholder="Client legal name"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            required
+          />
+        </label>
+        <label className="wos-field" style={{ flex: '1 1 160px' }}>
+          Owner Type
+          <select
+            className="wos-select"
+            value={type}
+            onChange={(e) => setType(e.target.value as 'INTERNAL' | 'THREE_PL_CLIENT')}
+          >
+            <option value="THREE_PL_CLIENT">3PL Client</option>
+            <option value="INTERNAL">Internal Owner</option>
+          </select>
+        </label>
+        <button type="submit" className="wos-btn-primary">
+          Add Owner Account
+        </button>
       </form>
 
-      <div className="wos-card" style={{ overflowX: 'auto' }}>
-        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
-          <thead>
-            <tr style={{ textAlign: 'left', borderBottom: '1px solid #e2e8f0' }}>
-              <th style={{ padding: 8 }}>Tenant</th>
-              <th style={{ padding: 8 }}>Owner Code</th>
-              <th style={{ padding: 8 }}>Account Name</th>
-              <th style={{ padding: 8 }}>Type</th>
-              <th style={{ padding: 8 }}>Status</th>
-            </tr>
-          </thead>
-          <tbody>
-            {owners.map((row) => (
-              <tr key={row.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
-                <td style={{ padding: 8 }}>{row.tenant}</td>
-                <td style={{ padding: 8, fontWeight: 600 }}>{row.ownerCode}</td>
-                <td style={{ padding: 8 }}>{row.name}</td>
-                <td style={{ padding: 8 }}>{row.type}</td>
-                <td style={{ padding: 8, color: '#0f766e', fontWeight: 600 }}>{row.status}</td>
+      <div className="wos-card wos-card-flush">
+        <div className="wos-table-wrap">
+          <table className="wos-table">
+            <thead>
+              <tr>
+                <th>Tenant</th>
+                <th>Owner Code</th>
+                <th>Account Name</th>
+                <th>Type</th>
+                <th>Status</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {owners.map((row) => (
+                <tr key={row.id}>
+                  <td>{row.tenant}</td>
+                  <td style={{ fontWeight: 600 }}><code>{row.ownerCode}</code></td>
+                  <td>{row.name}</td>
+                  <td>
+                    <span className={`wos-badge ${row.type === 'THREE_PL_CLIENT' ? 'blue' : 'amber'}`}>
+                      {row.type}
+                    </span>
+                  </td>
+                  <td>
+                    <span className="wos-badge green">{row.status}</span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
-    </div>
+    </>
   );
 }

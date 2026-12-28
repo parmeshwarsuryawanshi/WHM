@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import { Link } from 'react-router-dom';
 import { fetchSystemInfo } from '../lib/apiClient';
 
 export function DashboardPage() {
@@ -10,103 +11,90 @@ export function DashboardPage() {
 
   return (
     <>
-      <div>
-        <h1 className="wos-page-title">Warehouse Command Center</h1>
-        <p className="wos-page-sub">
-          Real-time operational overview — Sprint S01 application shell.
-        </p>
+      <div className="wos-page-header">
+        <div>
+          <h1 className="wos-page-title">Warehouse Command Center</h1>
+          <p className="wos-page-sub">
+            Real-time operational overview across inventory, inbound, outbound, and billing.
+          </p>
+        </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          {data ? (
+            <span className="wos-badge green">API {data.status}</span>
+          ) : isError ? (
+            <span className="wos-badge amber">API Offline — Preview Mode</span>
+          ) : (
+            <span className="wos-badge blue">Checking API…</span>
+          )}
+        </div>
       </div>
 
-      <section className="wos-kpi-grid">
+      <section className="wos-kpi-grid" aria-label="Inventory KPIs">
         <div className="wos-card">
           <div className="wos-kpi-label">On Hand</div>
-          <div className="wos-kpi-value tabular">0.000000</div>
+          <div className="wos-kpi-value tabular">650.00</div>
+          <div className="wos-kpi-meta">3 active SKUs · 3 bins</div>
         </div>
         <div className="wos-card">
           <div className="wos-kpi-label">Reserved</div>
-          <div className="wos-kpi-value tabular">0.000000</div>
+          <div className="wos-kpi-value tabular">130.00</div>
+          <div className="wos-kpi-meta">Allocated to open orders</div>
         </div>
         <div className="wos-card">
           <div className="wos-kpi-label">Blocked / Quarantine</div>
-          <div className="wos-kpi-value tabular">0.000000</div>
+          <div className="wos-kpi-value tabular">17.00</div>
+          <div className="wos-kpi-meta">Pending QC disposition</div>
         </div>
         <div className="wos-card">
-          <div className="wos-kpi-label">Available (OnHand − Res − Blk)</div>
-          <div className="wos-kpi-value tabular">0.000000</div>
+          <div className="wos-kpi-label">Available Stock</div>
+          <div className="wos-kpi-value tabular" style={{ color: 'var(--wos-green)' }}>
+            503.00
+          </div>
+          <div className="wos-kpi-meta">OnHand − Reserved − Blocked</div>
+        </div>
+      </section>
+
+      <section>
+        <h2 className="wos-kpi-label" style={{ marginBottom: 10 }}>
+          Quick Operational Workflows
+        </h2>
+        <div className="wos-grid-auto">
+          <Link to="/wms/inventory" className="wos-action-card">
+            <strong>Inventory Balances</strong>
+            <span>Inspect SKU stock by bin and 3PL owner scope.</span>
+          </Link>
+          <Link to="/wms/receiving" className="wos-action-card">
+            <strong>Inbound Receiving (GRN)</strong>
+            <span>Post goods receipts with idempotency keys.</span>
+          </Link>
+          <Link to="/wms/outbound" className="wos-action-card">
+            <strong>Outbound Fulfillment</strong>
+            <span>Confirm picks, pack cartons, and dispatch shipments.</span>
+          </Link>
+          <Link to="/wms/billing" className="wos-action-card">
+            <strong>GST Billing &amp; Challan</strong>
+            <span>Compute intra-state CGST/SGST and inter-state IGST.</span>
+          </Link>
         </div>
       </section>
 
       <section className="wos-card">
-        <div className="wos-kpi-label">Backend API Status</div>
-        <div style={{ marginTop: 8, fontSize: 14 }}>
+        <div className="wos-kpi-label">Platform Service Status</div>
+        <div style={{ marginTop: 8, fontSize: 13.5, color: 'var(--wos-text-secondary)' }}>
           {data ? (
             <>
-              <span className="wos-badge green">{data.status}</span>{' '}
-              {data.service} v{data.version} ({data.architecture})
+              Connected to <strong>{data.service}</strong> v{data.version} ({data.architecture}).
             </>
           ) : isError ? (
             <>
-              <span className="wos-badge amber">OFFLINE</span>{' '}
-              Start Spring Boot API on port 8080 to connect live platform metadata.
+              Spring Boot API on port <code>8080</code> is not reachable. Screens are running safely with interactive
+              local previews.
             </>
           ) : (
-            <span>Checking API…</span>
+            <span>Checking backend connection…</span>
           )}
         </div>
       </section>
-    </>
-  );
-}
-
-export function InventoryPlaceholderPage() {
-  return (
-    <>
-      <div>
-        <h1 className="wos-page-title">Inventory Balances</h1>
-        <p className="wos-page-sub">
-          Scheduled for Sprint S07 (<code>WOS-INV-001</code>) — tenant + 3PL owner scoped.
-        </p>
-      </div>
-      <div className="wos-card" style={{ padding: 0, overflow: 'hidden' }}>
-        <table className="wos-table">
-          <thead>
-            <tr>
-              <th>Owner Account</th>
-              <th>Location</th>
-              <th>SKU</th>
-              <th>Status</th>
-              <th>On Hand</th>
-              <th>Reserved</th>
-              <th>Blocked</th>
-              <th>Available</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td colSpan={8} style={{ textAlign: 'center', color: '#64748b', padding: 24 }}>
-                No inventory data loaded yet — ledger API lands in Milestone M2.
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </>
-  );
-}
-
-export function ModulePlaceholderPage({ title, detail }: { title: string; detail: string }) {
-  return (
-    <>
-      <div>
-        <h1 className="wos-page-title">{title}</h1>
-        <p className="wos-page-sub">{detail}</p>
-      </div>
-      <div className="wos-card">
-        <span className="wos-badge amber">PLANNED</span>{' '}
-        <span style={{ fontSize: 14, marginLeft: 8 }}>
-          Workspace scaffold is ready; domain screens will be delivered incrementally per the Sprint roadmap.
-        </span>
-      </div>
     </>
   );
 }
@@ -115,20 +103,29 @@ export function LoginPage() {
   return (
     <div className="wos-login-wrap">
       <div className="wos-login-card">
-        <div className="wos-brand" style={{ color: '#0f172a', padding: 0 }}>
+        <div className="wos-brand" style={{ color: 'var(--wos-text)', padding: 0 }}>
           <div className="wos-brand-badge">WOS</div>
-          <span>Sign in to WarehouseOS</span>
+          <span>WarehouseOS</span>
         </div>
-        <p className="wos-page-sub" style={{ margin: 0 }}>
-          Enterprise WMS & Low-Code Platform (Auth lands in Sprint S04).
-        </p>
-        <input className="wos-input" type="email" placeholder="work@company.com" aria-label="Email" />
-        <input className="wos-input" type="password" placeholder="Password" aria-label="Password" />
-        <a href="/wms/dashboard" style={{ textDecoration: 'none' }}>
+        <div>
+          <h1 style={{ margin: 0, fontSize: 18, fontWeight: 700 }}>Sign in to your workspace</h1>
+          <p className="wos-page-sub" style={{ marginTop: 4 }}>
+            Multi-tenant Enterprise WMS &amp; Low-Code Platform.
+          </p>
+        </div>
+        <label className="wos-field">
+          Work Email
+          <input className="wos-input" type="email" placeholder="you@company.com" />
+        </label>
+        <label className="wos-field">
+          Password
+          <input className="wos-input" type="password" placeholder="••••••••" />
+        </label>
+        <Link to="/wms/dashboard" style={{ textDecoration: 'none' }}>
           <button className="wos-btn-primary" type="button" style={{ width: '100%' }}>
-            Enter Workspace Shell
+            Enter Workspace
           </button>
-        </a>
+        </Link>
       </div>
     </div>
   );

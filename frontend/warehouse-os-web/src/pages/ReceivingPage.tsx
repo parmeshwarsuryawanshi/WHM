@@ -8,6 +8,7 @@ export function ReceivingPage() {
   const [qtyDamaged, setQtyDamaged] = useState('0');
   const [result, setResult] = useState<ReceiptSummaryResponse | null>(null);
   const [statusNote, setStatusNote] = useState('');
+  const [source, setSource] = useState<'api' | 'local' | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -39,6 +40,7 @@ export function ReceivingPage() {
         idempotencyKey,
       );
       setResult(apiRes);
+      setSource('api');
       setStatusNote(`Posted via live API (Idempotency-Key: ${idempotencyKey})`);
     } catch {
       const hasDiscrepancy = received !== expected || damaged > 0;
@@ -48,61 +50,114 @@ export function ReceivingPage() {
         status: hasDiscrepancy ? 'PARTIALLY_RECEIVED' : 'POSTED',
         hasDiscrepancy,
       });
-      setStatusNote('API offline — simulated local GRN preview.');
+      setSource('local');
+      setStatusNote('API offline — simulated local GRN preview generated.');
     } finally {
       setSubmitting(false);
     }
   };
 
   return (
-    <div>
-      <h1 style={{ fontSize: 22, marginBottom: 6 }}>Inbound Receiving (GRN)</h1>
-      <p style={{ color: '#64748b', marginTop: 0, marginBottom: 20 }}>
-        Posts goods receipts atomically via <code>POST /api/v1/receipts</code> with an automatic{' '}
-        <code>Idempotency-Key</code>.
-      </p>
+    <>
+      <div className="wos-page-header">
+        <div>
+          <h1 className="wos-page-title">Inbound Receiving (GRN)</h1>
+          <p className="wos-page-sub">
+            Post goods receipts atomically via <code>POST /api/v1/receipts</code> with an automatic{' '}
+            <code>Idempotency-Key</code>.
+          </p>
+        </div>
+        {source && (
+          <span className={`wos-badge ${source === 'api' ? 'green' : 'amber'}`}>
+            {source === 'api' ? 'Live API' : 'Local Preview'}
+          </span>
+        )}
+      </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20, maxWidth: 920 }}>
-        <form className="wos-card" onSubmit={handleSubmit} style={{ display: 'grid', gap: 12 }}>
-          <label style={{ display: 'grid', gap: 4, fontSize: 13 }}>
-            <span>GRN / Receipt Number</span>
-            <input value={receiptNumber} onChange={(e) => setReceiptNumber(e.target.value)} required />
+      <div className="wos-grid-2">
+        <form className="wos-card wos-form-stack" onSubmit={handleSubmit}>
+          <div className="wos-card-title">Receipt Details</div>
+          <label className="wos-field">
+            GRN / Receipt Number
+            <input
+              className="wos-input"
+              value={receiptNumber}
+              onChange={(e) => setReceiptNumber(e.target.value)}
+              required
+            />
           </label>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 10 }}>
-            <label style={{ display: 'grid', gap: 4, fontSize: 13 }}>
-              <span>Expected Qty</span>
-              <input type="number" min="0" value={qtyExpected} onChange={(e) => setQtyExpected(e.target.value)} />
+          <div className="wos-grid-3">
+            <label className="wos-field">
+              Expected Qty
+              <input
+                className="wos-input tabular"
+                type="number"
+                min="0"
+                value={qtyExpected}
+                onChange={(e) => setQtyExpected(e.target.value)}
+              />
             </label>
-            <label style={{ display: 'grid', gap: 4, fontSize: 13 }}>
-              <span>Received Qty</span>
-              <input type="number" min="0" value={qtyReceived} onChange={(e) => setQtyReceived(e.target.value)} />
+            <label className="wos-field">
+              Received Qty
+              <input
+                className="wos-input tabular"
+                type="number"
+                min="0"
+                value={qtyReceived}
+                onChange={(e) => setQtyReceived(e.target.value)}
+              />
             </label>
-            <label style={{ display: 'grid', gap: 4, fontSize: 13 }}>
-              <span>Damaged Qty</span>
-              <input type="number" min="0" value={qtyDamaged} onChange={(e) => setQtyDamaged(e.target.value)} />
+            <label className="wos-field">
+              Damaged Qty
+              <input
+                className="wos-input tabular"
+                type="number"
+                min="0"
+                value={qtyDamaged}
+                onChange={(e) => setQtyDamaged(e.target.value)}
+              />
             </label>
           </div>
-          <button type="submit" disabled={submitting}>
-            {submitting ? 'Posting GRN...' : 'Post Goods Receipt'}
-          </button>
+          <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+            <button type="submit" className="wos-btn-primary" disabled={submitting}>
+              {submitting ? 'Posting GRN…' : 'Post Goods Receipt'}
+            </button>
+          </div>
         </form>
 
-        <div className="wos-card" style={{ display: 'grid', gap: 8, alignContent: 'start' }}>
-          <strong>Latest GRN Result</strong>
+        <div className="wos-card wos-form-stack">
+          <div className="wos-card-title">Latest GRN Result</div>
           {result ? (
             <>
-              <div>Receipt: <strong>{result.receiptNumber}</strong></div>
-              <div>Status: <strong>{result.status}</strong></div>
-              <div>Discrepancy Flag: <strong>{result.hasDiscrepancy ? 'YES' : 'NO'}</strong></div>
-              <div style={{ fontSize: 12, color: '#64748b' }}>{statusNote}</div>
+              <div className="wos-kv-list">
+                <div className="wos-kv-row">
+                  <span>Receipt Number</span>
+                  <strong>{result.receiptNumber}</strong>
+                </div>
+                <div className="wos-kv-row">
+                  <span>Status</span>
+                  <span className={`wos-badge ${result.status === 'POSTED' ? 'green' : 'amber'}`}>
+                    {result.status}
+                  </span>
+                </div>
+                <div className="wos-kv-row">
+                  <span>Discrepancy Flag</span>
+                  <span className={`wos-badge ${result.hasDiscrepancy ? 'red' : 'green'}`}>
+                    {result.hasDiscrepancy ? 'YES' : 'NO'}
+                  </span>
+                </div>
+              </div>
+              {statusNote && (
+                <div className={`wos-alert ${source === 'api' ? 'success' : 'info'}`}>{statusNote}</div>
+              )}
             </>
           ) : (
-            <p style={{ margin: 0, color: '#64748b', fontSize: 13 }}>
+            <div className="wos-alert">
               Submit a receipt to verify idempotent posting and discrepancy detection.
-            </p>
+            </div>
           )}
         </div>
       </div>
-    </div>
+    </>
   );
 }
